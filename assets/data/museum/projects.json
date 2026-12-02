@@ -1,0 +1,36 @@
+[
+  {
+    "name": "FROM WITHIN",
+    "slug": "from-within",
+    "priority": 0,
+    "uiColor": "c7da58",
+    "tags": "exhibition, sound, exploration",
+    "description": "Exhibition 001. Begin at human scale and travel inward and outward through nineteen realms, guided by generative sound.",
+    "projectURL": "https://staging.things-unimagined.pages.dev/exhibitions/from-within/",
+    "completionDate": "2026-12-02",
+    "clientName": "Things Unimagined",
+    "caseStudyURL": "",
+    "video": {
+      "filename": "from-within-preview.mp4",
+      "thumbnail": "assets/images/previews/from-within-thumb.jpg?v=1",
+      "url": "assets/video/previews/from-within-preview.mp4?v=1"
+    }
+  },
+  {
+    "name": "DARK FOREST",
+    "slug": "dark-forest",
+    "priority": 1,
+    "uiColor": "a6a4de",
+    "tags": "exhibition, exploration, persistent world",
+    "description": "Exhibition 002. VEIL is a persistent shared universe. Awaken on a distant world, listen for signals, and send probes into a universe that continues between visits.",
+    "projectURL": "https://nativesequence.github.io/veil-preview/lab.html",
+    "completionDate": "2026-12-02",
+    "clientName": "Things Unimagined",
+    "caseStudyURL": "",
+    "video": {
+      "filename": "dark-forest-preview.mp4",
+      "thumbnail": "assets/images/previews/dark-forest-thumb.jpg?v=1",
+      "url": "assets/video/previews/dark-forest-preview.mp4?v=1"
+    }
+  }
+]
