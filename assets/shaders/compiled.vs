@@ -5528,6 +5528,7 @@ uniform float uSizeBias;
 uniform float uAnimate;
 uniform float uRotate;
 uniform float uSparkle;
+uniform float uWormholeMode;
 
 #!VARYINGS
 varying vec3 vLightColor;
@@ -5555,6 +5556,57 @@ void main() {
     vec3 pos = decodedPos.xyz;
 
     vCameraPos = cameraPosition;
+
+    if (uWormholeMode > 0.5) {
+        // Remove the external dense coral/flower particle structure; keep only sparse ambient motes swirling softly around the wormhole.
+        if (random.y < 0.968) {
+            vLightColor = vec3(0.0);
+            vPos = vec3(0.0);
+            vRandom = random;
+            vScale = 0.0;
+            vDist = 100.0;
+            vRipple = 0.0;
+            vWorldPos = vec3(0.0);
+            vUv = uv;
+            vOffset = 0.0;
+            vFlowers = 0.0;
+            gl_PointSize = 0.0;
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            return;
+        }
+        float frac = (random.y - 0.968) / 0.032;
+        float orbitRadius = mix(6.8, 24.0, pow(random.x, 0.78));
+        float swirlSpeed = mix(0.035, 0.095, random.w) * mix(-1.0, 1.0, step(0.5, random.z));
+        float theta = frac * 6.2831853 * 7.0 + decodedPos.y * 0.22 + time * swirlSpeed - uRotate * 0.25;
+        float bandY = mix(-14.0, 28.0, fract(frac * 3.7 + random.z * 0.61))
+            + sin(time * 0.35 + random.z * 6.2831853 + frac * 12.0) * 1.4;
+        pos = vec3(
+            cos(theta) * orbitRadius,
+            bandY - uScroll * 10.0,
+            sin(theta) * orbitRadius
+        );
+
+        vOffset = 1.0;
+        vec3 worldPos = vec3(modelMatrix * vec4(pos, 1.0));
+        vWorldPos = worldPos;
+        float dist = length(worldPos - cameraPosition);
+        vDist = dist;
+        vUv = uv;
+        vRipple = 0.0;
+        vLightColor = texture2D(tPointColor, position.xy).rgb;
+        vPos = pos;
+        vRandom = random;
+        vFlowers = 0.0;
+
+        vScale = smoothstep(2.5, 13.0, dist);
+        vScale *= 0.72 + (0.5 + sin(time * 2.4 + random.y * 20.0) * 0.5) * 0.28;
+        vScale *= mix(0.45, 1.15, random.z);
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = (0.027) * DPR * 2.0 * vScale * (1000.0 / length(mvPosition.xyz)) * uSizeBias;
+        gl_Position = projectionMatrix * mvPosition;
+        return;
+    }
 
 
     //vFlowers = pos.z > 0.5 ? 1.0 : 0.0;
