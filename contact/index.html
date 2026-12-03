@@ -1,42 +1,324 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta name="robots" content="noindex,nofollow,noarchive">
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' data: blob:">
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui, viewport-fit=cover">
-    <base href="/things-unimagined-preview/">
-    <script src="assets/js/museum.js?spine=8"></script>
-    <link rel="icon" href="assets/meta/aperture.svg">
-    <link href="https://things-unimagined-active-theory-test.cgregory.chatgpt.site" rel="canonical">
-    <title>Things Unimagined · Beyond the imaginable</title>
-    <meta name="description" content="Things Unimagined is an independent experimental digital museum. Explore FROM WITHIN and DARK FOREST.">
-    <meta property="og:url" content="https://things-unimagined-active-theory-test.cgregory.chatgpt.site">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Things Unimagined · Beyond the imaginable">
-    <meta property="og:description" content="Things Unimagined is an independent experimental digital museum. Explore FROM WITHIN and DARK FOREST.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05070a" />
+    <meta name="apple-mobile-web-app-title" content="Things Unimagined" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="/things-unimagined-preview/assets/meta/aperture.svg" />
+    <title>Contact · Things Unimagined</title>
+    <meta
+      name="description"
+      content="Things Unimagined is an independent experimental digital museum. Explore FROM WITHIN and DARK FOREST."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Contact · Things Unimagined" />
+    <meta
+      property="og:description"
+      content="Things Unimagined is an independent experimental digital museum. Explore FROM WITHIN and DARK FOREST."
+    />
+    <meta property="og:image" content="/things-unimagined-preview/assets/images/previews/from-within-thumb.jpg" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:image" content="/things-unimagined-preview/assets/images/previews/from-within-thumb.jpg" />
+    <script type="module" crossorigin src="/things-unimagined-preview/assets/index-Bq2JeWbp.js"></script>
+    <link rel="modulepreload" crossorigin href="/things-unimagined-preview/assets/three-webgpu-DM-L9oTB.js">
+    <link rel="stylesheet" crossorigin href="/things-unimagined-preview/assets/index-D0YNXKRN.css">
+  </head>
+  <body>
+    <canvas id="museum-canvas" aria-hidden="true"></canvas>
 
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://things-unimagined-active-theory-test.cgregory.chatgpt.site">
-    <meta property="twitter:title" content="Things Unimagined · Beyond the imaginable">
-    <meta property="twitter:description" content="Things Unimagined is an independent experimental digital museum. Explore FROM WITHIN and DARK FOREST.">
+    <div id="museum-ui" class="museum-ui">
+      <!-- Top Bar: Brand Mark + Velocity-Reactive Liquid Glass Nav Pill -->
+      <header class="top-bar" role="banner">
+        <a
+          id="brand-home-link"
+          class="brand-mark"
+          href="/things-unimagined-preview/"
+          aria-label="Things Unimagined Home"
+        >
+          <img
+            src="/things-unimagined-preview/assets/meta/aperture.svg"
+            alt=""
+            width="22"
+            height="22"
+            class="brand-icon"
+          />
+          <span class="brand-wordmark">THINGS UNIMAGINED</span>
+        </a>
 
-    <meta name="apple-mobile-web-app-title" content="Things Unimagined">
-	<meta name="apple-mobile-web-app-capable" content="yes">
-	<meta name="apple-mobile-web-app-status-bar-style" content="black">	
-	
-	
-	
-	
-	
-	<meta name="msapplication-TileColor" content="#ffffff">
-	<meta name="theme-color" content="#000000">
-    <style type="text/css">#Stage,body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;-ms-content-zooming:none;-ms-touch-action:none;touch-action:none;background:#000}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff)format("woff"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.otf)format("opentype");font-style:normal;font-weight:400}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff)format("woff"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.otf)format("opentype");font-style:normal;font-weight:300}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff)format("woff"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.otf)format("opentype");font-style:normal;font-weight:700}.ios,.ios #Stage,.ios body{overflow:visible}.ios,.mob{position:relative;height:100vh}.GLA11y{position:absolute;width:0;height:100%;clip:rect(0 0 0 0);overflow:hidden}:root{--baropacity:0.0}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,var(--baropacity, 0.9));border-radius:10px}#Stage,#Stage *{user-select:none;-moz-user-select:none;-webkit-user-select:none;-o-user-select:none;-ms-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none}#Stage *,#Stage ::after,#Stage ::before{box-sizing:border-box}#Stage * input,#Stage * textarea{-moz-user-select:auto;-webkit-user-select:auto;-o-user-select:auto;-ms-user-select:auto;-webkit-tap-highlight-color:auto}.feature-detects{visibility:hidden;pointer-events:none;position:absolute;width:0;height:100vh;clip:rect(0 0 0 0)}@supports (--css:variables) and (padding:env(safe-area-inset-bottom)){.feature-detects{--safe-area-inset-top:env(safe-area-inset-top);--safe-area-inset-right:env(safe-area-inset-right);--safe-area-inset-bottom:env(safe-area-inset-bottom);--safe-area-inset-left:env(safe-area-inset-left)}}</style>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_="unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1795632580760",window.UIL_STATIC_PATH="assets/data/uil.1795632580760.json?startup=4&mark=tu";var p,s="assets/js/app."+window._CACHE_+".js?startup=4&mark=tu&spine=13",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
-<script>window.VIDEO_PREVIEWS = {"from-within-preview.mp4":"assets/video/previews/from-within-preview.mp4?v=1","dark-forest-preview.mp4":"assets/video/previews/dark-forest-preview.mp4?v=1"};</script>
-</head>
-<body>
-    <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">Enable JavaScript to enter Things Unimagined.</p></noscript>
-</body>
+        <div class="nav-cluster">
+          <button
+            id="audio-toggle"
+            class="audio-btn"
+            type="button"
+            aria-label="Toggle ambient audio"
+            aria-pressed="false"
+            title="Toggle generative ambient audio"
+          >
+            <span class="audio-bars" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+          </button>
+
+          <nav id="nav-pill" class="nav-pill" aria-label="Primary navigation">
+            <span class="nav-pill-glow" aria-hidden="true"></span>
+            <a id="nav-exhibits" class="nav-link" href="/things-unimagined-preview/work/">EXHIBITS</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <a id="nav-contact" class="nav-link" href="/things-unimagined-preview/contact/">CONTACT</a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Hero Section Overlay (Home) -->
+      <section
+        id="overlay-home"
+        class="stage-overlay overlay-home"
+        aria-label="Hero"
+      >
+        <div class="hero-top-cue">
+          <span class="cue-text">SCROLL DOWN</span>
+        </div>
+        <div class="hero-bottom-meta">
+          <h1 class="sr-only">Things Unimagined — Beyond the imaginable</h1>
+          <p class="hero-tagline">BEYOND THE IMAGINABLE</p>
+          <p class="hero-subtitle">INDEPENDENT EXPERIMENTAL DIGITAL MUSEUM</p>
+        </div>
+      </section>
+
+      <!-- About Section Overlay -->
+      <section
+        id="overlay-about"
+        class="stage-overlay overlay-about"
+        aria-label="About Things Unimagined"
+      >
+        <div class="about-block">
+          <p class="eyebrow">00 / MANIFESTO</p>
+          <h2 class="about-heading">
+            SPATIAL<br />EXHIBITIONS<br />IN REAL TIME
+          </h2>
+          <p class="about-copy">
+            Things Unimagined commissions standalone interactive worlds — uniting
+            real-time GPU simulation, generative acoustics, and sensory architecture
+            directly in the browser.
+          </p>
+          <a id="about-enter-exhibits" class="inline-action" href="/things-unimagined-preview/work/">
+            <span>ENTER EXHIBITS</span>
+            <span aria-hidden="true">-&gt;</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Exhibits Gallery Overlay (/work/) -->
+      <section
+        id="overlay-work"
+        class="stage-overlay overlay-work"
+        aria-label="Exhibitions Gallery"
+      >
+        <!-- Active Card Typography Overlay (synced to active 3D card) -->
+        <div id="work-card-hud" class="work-card-hud">
+          <button
+            id="work-prev-btn"
+            class="carousel-arrow carousel-prev"
+            type="button"
+            aria-label="Previous exhibition"
+          >
+            &lt;-
+          </button>
+
+          <div id="active-card-caption" class="active-card-caption">
+            <span id="card-eyebrow" class="card-eyebrow">THINGS UNIMAGINED · 001</span>
+            <h2 id="card-title" class="card-title">FROM WITHIN</h2>
+            <div class="card-actions">
+              <button id="card-open-btn" class="card-open-btn" type="button">
+                OPEN EXHIBITION -&gt;
+              </button>
+              <span id="card-index-indicator" class="card-index">01 / 02</span>
+            </div>
+          </div>
+
+          <button
+            id="work-next-btn"
+            class="carousel-arrow carousel-next"
+            type="button"
+            aria-label="Next exhibition"
+          >
+            -&gt;
+          </button>
+        </div>
+
+        <!-- Bottom-Left Guided Discovery Panel -->
+        <aside class="discovery-panel" aria-label="Exhibition discovery">
+          <p class="discovery-heading">WHAT ARE YOU LOOKING FOR?</p>
+          <ul id="discovery-filters" class="discovery-filters">
+            <li>
+              <button type="button" data-filter="exhibition">-&gt; EXHIBITIONS</button>
+            </li>
+            <li>
+              <button type="button" data-filter="sound">-&gt; SOUND</button>
+            </li>
+            <li>
+              <button type="button" data-filter="exploration">-&gt; EXPLORATION</button>
+            </li>
+            <li>
+              <button type="button" data-filter="persistent world">
+                -&gt; PERSISTENT WORLD
+              </button>
+            </li>
+            <li>
+              <button type="button" data-filter="all" class="is-active">
+                -&gt; ALL EXHIBITIONS
+              </button>
+            </li>
+          </ul>
+
+          <p id="discovery-response" class="discovery-response" aria-live="polite"></p>
+
+          <form id="discovery-form" class="discovery-form" autocomplete="off">
+            <label for="discovery-input" class="sr-only">
+              Ask about Things Unimagined exhibitions
+            </label>
+            <input
+              id="discovery-input"
+              class="discovery-input"
+              type="text"
+              placeholder="ASK ME ANYTHING..."
+              spellcheck="false"
+            />
+          </form>
+        </aside>
+      </section>
+
+      <!-- Exhibit Detail Overlay (/work/from-within/ & /work/dark-forest/) -->
+      <section
+        id="overlay-detail"
+        class="stage-overlay overlay-detail"
+        aria-label="Exhibition Detail"
+        aria-hidden="true"
+      >
+        <div class="detail-top-cue">
+          <span class="cue-text">SCROLL TO CLOSE</span>
+        </div>
+
+        <div class="detail-layout">
+          <div class="detail-copy">
+            <p id="detail-edition" class="eyebrow">EXHIBITION 001</p>
+            <h2 id="detail-title" class="detail-title">FROM WITHIN</h2>
+            <p id="detail-meta" class="detail-meta">
+              2026 / THINGS UNIMAGINED / EXHIBITION
+            </p>
+            <p id="detail-description" class="detail-description"></p>
+            <div class="detail-links">
+              <a
+                id="detail-project-link"
+                class="detail-primary-link"
+                href="https://staging.things-unimagined.pages.dev/exhibitions/from-within/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                LAUNCH EXHIBITION -&gt;
+              </a>
+              <button id="detail-close-btn" class="detail-close-btn" type="button">
+                &lt;- CLOSE
+              </button>
+            </div>
+          </div>
+
+          <figure class="detail-media-frame">
+            <video
+              id="detail-video"
+              class="detail-artwork"
+              poster="/things-unimagined-preview/assets/images/previews/from-within-thumb.jpg"
+              autoplay
+              loop
+              muted
+              playsinline
+              preload="metadata"
+              aria-label="Exhibition live motion preview"
+            ></video>
+            <figcaption id="detail-tags" class="detail-tags"></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Contact Overlay (/contact/) -->
+      <section
+        id="overlay-contact"
+        class="stage-overlay overlay-contact"
+        aria-label="Contact Things Unimagined"
+        aria-hidden="true"
+      >
+        <div class="contact-panel">
+          <p class="eyebrow">THINGS UNIMAGINED</p>
+          <h2 class="contact-heading">BEYOND THE IMAGINABLE</h2>
+          <p class="contact-copy">
+            Commissions, research collaborations, and spatial web prototypes.
+            Built natively with WebGPU compute shaders, real-time optics, and
+            generative sound.
+          </p>
+          <div class="contact-links">
+            <a
+              href="https://thingsunimagined.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              THINGSUNIMAGINED.COM -&gt;
+            </a>
+            <a
+              href="https://staging.things-unimagined.pages.dev/exhibitions/from-within/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              EXHIBITION 001 · FROM WITHIN -&gt;
+            </a>
+            <a
+              href="https://nativesequence.github.io/veil-preview/lab.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              EXHIBITION 002 · DARK FOREST (VEIL) -&gt;
+            </a>
+          </div>
+          <button id="contact-back-btn" class="detail-close-btn" type="button">
+            &lt;- RETURN TO GALLERY
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottom-Right Spine Switcher + Frontier Runtime Telemetry -->
+      <div id="spine-controls" class="spine-controls">
+        <div id="gpu-badge" class="gpu-badge" title="Active graphics pipeline">
+          <span class="gpu-dot" aria-hidden="true"></span>
+          <span id="gpu-badge-text">INIT GPU...</span>
+        </div>
+
+        <label class="spine-selector" for="spine-select">
+          <span class="spine-label">SPINE</span>
+          <select id="spine-select" class="spine-select" aria-label="Spine sculpture variant">
+            <option value="wormhole">WORMHOLE</option>
+            <option value="helix">DOUBLE HELIX</option>
+            <option value="vortex">VORTEX</option>
+            <option value="original">ORIGINAL</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <noscript>
+      <main style="background:#05070a;color:#e8efe9;font-family:monospace;padding:3rem;max-width:42rem;margin:0 auto">
+        <h1>Things Unimagined · Beyond the imaginable</h1>
+        <p>Enable JavaScript for the real-time WebGPU exhibition experience.</p>
+        <ul>
+          <li><a style="color:#c7da58" href="https://staging.things-unimagined.pages.dev/exhibitions/from-within/">FROM WITHIN — Exhibition 001</a></li>
+          <li><a style="color:#a6a4de" href="https://nativesequence.github.io/veil-preview/lab.html">DARK FOREST / VEIL — Exhibition 002</a></li>
+        </ul>
+      </main>
+    </noscript>
+
+  </body>
 </html>
