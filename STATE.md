@@ -1,18 +1,19 @@
-# Phase 4 Complete — Living Real-Time Explorer (`010-robot-rigged`)
+# Phase 4 & 5 Complete — Living 2.95 MB 6-Clip Explorer Deployed to Preview
 
 ## Completed Milestones
-- **Phase 0 (Foundation & Recovery)**: Complete. Recovered `rebirth/m2-the-explorer` at `7583168`, verified all LFS objects and SHA-256 digests, installed official Blender 4.3.2 with Cycles + OpenImageDenoise + glTF 2.0 IO.
-- **Phase 1 (Facial & Anatomical Reconstruction)**: Complete (`007` → `008` → `009`). Rebuilt wide squishy mochi head, round high-appeal Pixar eye openings, convergent dark obsidian-violet-amber eyes with double Fresnel catchlights, lilac hair locks, smooth joyful smile, chunky body, legs, and 4-digit hands.
-- **Phase 2 (Costume & Accessory Reconstruction)**: Complete (`007` → `008` → `009`). Authored independently editable embroidered violet velvet hood with gold piping & seamless back spiral, BVH-seated brass cosmic goggles, 4 translucent luminous cosmic appendages with internal 3D stardust, sculpted pleated terracotta scarf, 8-point golden compass clasp, split flared embroidered cloak with starry lining, recessed 3-layer spiral-galaxy torso, buckled leather boots, stitched leather backpack with bedroll & rolled star-map, and hanging glowing star lantern.
-- **Phase 3 (Cinematic Static Masters — `009` Organic & `010-robot` Robot Edition)**: Complete & User-Approved. Built luxury porcelain-ceramic, brushed champagne-gold, dark titanium-bronze & glowing-LED Robot Edition (`010-robot`) per user request while keeping Organic Revision `009` 100% preserved untouched. User explicitly approved **Revision `010-robot`** as the official static master for Phase 4.
-- **Phase 4 (Runtime Optimization, Skeletal Rigging, Facial Morphs, Animations & Real-Time Browser Integration)**: Complete & Verified (`production/m2/build_phase4_rig.py`, `src/mote/M2GlbLoader.js`, `src/mote/M2Organism.js`, `src/engine/*`, `scripts/verify-visual.mjs`):
-  - **85% runtime polygon reduction**: `1,236,092` → `182,350` polys (`104` meshes, `13.64 MB` runtime GLB) with glTF-native ORM & emissive gold embroidery maps.
-  - **26-bone hierarchical mechanical rig (`M2_Armature`)** with clean rigid joint bindings + smooth vertex-gradient skin weights on `Cloak_Skirt`.
-  - **7 sculpted facial morph targets** (`blink_L`, `blink_R`, `squint_L`, `squint_R`, `mouth_close`, `mouth_o`, `smile_wide`) synchronized across Head, Lashes, Tooth Arc, and Tongue — verified crease-free across all 7 canonical expressions in Cycles (`010-robot-expressions-sheet.png`) and live WebGL2.
-  - **3 embedded loopable glTF NLA animation clips** (`Idle_Explorer`, `Discovery_Wonder`, `Joy_Celebrate`) verified in Cycles (`010-robot-rig-pose-test.png`) and live browser crossfading.
-  - **Real-time Three.js showcase (`dist/` + `public/models/mote-m2.glb`)**: Verified in headless Chrome with **0 console errors**, **6/6 curated views** (`542 KB`–`975 KB`), and **4/4 consecutive live animation frames** (`~690 KB`, zero flicker/NaN).
+- **Phases 0–3 (Foundation, Reconstruction & Static Masters)**: Complete & user-approved (**Revision `010-robot`** approved; **Revision `009` Organic** preserved 100% untouched).
+- **Phase 4 (Rigging, Facial Morphs, Living Personality & Compression)**: Complete & verified (`production/m2/build_phase4_rig.py`, `production/m2/optimize_web_glb.py`, `src/mote/`, `src/audio/`, `src/engine/`, `src/ui/`):
+  - **26-Bone Mechanical Skeleton (`M2_Armature`)** + smooth vertex-gradient skin weights on `Cloak_Skirt`.
+  - **7 Sculpted Facial Morph Targets** synchronized across Head, Lashes, Tooth Arc, and Tongue (`010-robot-expressions-sheet.png`).
+  - **6 Embedded Loopable glTF NLA Clips**: `Idle_Explorer`, `Discovery_Wonder`, `Greeting_Wave`, `Inspect_Scan`, `Spin_Twirl`, `Joy_Celebrate` (`010-robot-poses-sheet.png`).
+  - **Real-Time Secondary Physics & Audio Reactivity**: `Spring1D` damped harmonic oscillators driving `Cloak_Skirt`, `Lantern_Swing`, and `Appendage_0..3` + `CosmicAudio` WebAudio `AnalyserNode`/envelope resonance pulsing LEDs and mouth.
+  - **Mobile & Fast-Load Compression**: Draco + `EXT_texture_webp` (`1024px` max) + self-hosted `./draco/` WASM shrank `mote-m2.glb` from `13.76 MB` → **`2.95 MB`** (`-78.6%`, `-91.0%` vs static GLB) with zero visible quality loss.
+  - **Responsive Mobile + WebGPU Probe**: Portrait-adaptive camera FOV (`34°` → `48°`), non-overlapping mobile HUD stacking, lazy-loaded `three/webgpu` probe with WebGL2 ACES Filmic + HalfFloat Bloom (FP16 NaN-guarded).
+  - **Full Chrome Verification (`npm run build && npm run verify`)**: Exit `0`, `0` console errors, `6` desktop views + `1` mobile `390×844` view + `4` live animation frames verified.
+- **Phase 5 (Things Unimagined Preview Integration)**: Complete & pushed live!
+  - Deployed self-contained `/mote/` chamber (`2.95 MB` GLB + self-hosted Draco WASM + `← THINGS UNIMAGINED` return pill) and added `MOTE` entry points in the top liquid-glass nav pill and contact panel across all 7 pages of `nativesequence/things-unimagined-preview` (`origin/main` at `1b8ff45772bfa52d1ffc3b8b5343a3c00a12b0cd`, verified in headless Chrome with `0` console errors).
 
 ## Gate Status
-- **Static Master Checkpoint**: REACHED & USER-APPROVED (`010-robot`; `009` Organic preserved).
-- **Phase 4 Runtime Master**: COMPLETE & INDEPENDENTLY VERIFIED.
-- **Git Remote Sync**: Local commits & LFS objects 100% clean and SHA-256 verified; awaiting `nativesequence/mote` push access to sync `rebirth/m2-the-explorer`.
+- **things-unimagined-preview**: LIVE & PUSHED (`1b8ff45`).
+- **nativesequence/mote**: Cleanly committed, `Git LFS fsck OK`, `100%` SHA-256 verified locally; remote push still returns `HTTP 403` until `nativesequence/mote` is attached to project GitHub resources.
+- **Production `things-unimagined`**: Untouched (awaiting user sign-off after previewing on `things-unimagined-preview`).

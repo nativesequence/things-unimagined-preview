@@ -101,5 +101,19 @@ Following explicit user approval of **Revision `010-robot`** (keeping Revision `
     4. Made freeze-mode captures deterministic (dormant auto-blink + `renderNow()` rAF flush + light-mode `#asset-badge` contrast fix).
   - **Final Automated Verification Pass**: Exit `0`, **0 console errors**, **6/6 static views** (`542 KB`–`975 KB`, strictly asserted `> 120 KB`) + **4/4 live consecutive animation frames** (`~690 KB` each) visually audited clean and preserved in `assets/mote/renders/browser-010-robot-*.png`.
 
+## Phase 4/5 Expansion — 6 NLA Clips, Spring Physics, 2.95 MB Draco+WebP Compression & `things-unimagined-preview` Deployment (2026-12-04, Gemini Antigravity)
+
+- **Expanded Living Personality (`production/m2/build_phase4_rig.py`, `src/mote/M2Organism.js`, `src/audio/CosmicAudio.js`)**:
+  - Added 3 new loopable NLA clips (`Greeting_Wave`, `Inspect_Scan`, `Spin_Twirl`) alongside `Idle_Explorer`, `Discovery_Wonder`, and `Joy_Celebrate` (`6` total clips verified in Blender 4.3.2 reimport and `assets/mote/renders/010-robot-poses-sheet.png` with zero clipping/rig defects).
+  - Implemented `Spring1D` damped harmonic secondary physics on `Cloak_Skirt`, `Lantern_Swing`, and `Appendage_0..3` plus WebAudio `AnalyserNode`/envelope resonance (`CosmicAudio.getEnergy`) pulsing cheek/amber/lantern LEDs and mouth.
+- **Fast-Load Mobile Compression & Responsive Layout (`production/m2/optimize_web_glb.py`, `src/engine/SceneManager.js`, `src/style.css`)**:
+  - Compressed `M2-master-010-robot-runtime.glb` (`13.76 MB`) → `M2-master-010-robot-web.glb` / `public/models/mote-m2.glb` (**`2.95 MB`** / `3,088,028` bytes, `-78.6%` vs runtime, `-91.0%` vs static) via Blender Draco (`KHR_draco_mesh_compression`) + Pillow `1024px` max `EXT_texture_webp` + self-hosted `./draco/` WASM (`0` external CDN dependencies).
+  - Verified clean Blender 4.3.2 reimport (`104` meshes, `39` materials, `26` bones, `7` morphs, `6` clips) and zero visible quality loss in Headless Chrome (`npm run build && npm run verify`: Exit `0`, `0` errors, `6` desktop views + `390×844 @2x` mobile view `browser-010-robot-mobile-wave.png` + `4` live frames `~694 KB` each).
+  - Visual audit of mobile `390×844` initially caught top-bar overlap, hint overflow, and narrow FOV star-sphere cropping; all 3 fixed via `@media (max-width: 720px)` clean HUD stacking and portrait-adaptive camera FOV (`34°` → `48°`), re-verified clean.
+- **Phase 5 `things-unimagined-preview` Integration (`1b8ff45`)**:
+  - Deployed self-contained `/things-unimagined-preview/mote/` chamber (`2.95 MB` GLB + self-hosted `./draco/` + auto-revealed `← THINGS UNIMAGINED` return pill) and added `MOTE` entry points in `#nav-pill` and `.contact-links` across all 7 HTML entry pages.
+  - Verified both `/things-unimagined-preview/` and `/things-unimagined-preview/mote/` live in Headless Chrome (`0` console errors, `#nav-mote` href verified, `returnVisible: true`, `26` bones / `7` morphs / `6` clips loaded) and pushed cleanly to `origin/main` (`1b8ff45772bfa52d1ffc3b8b5343a3c00a12b0cd`).
+
+
 
 

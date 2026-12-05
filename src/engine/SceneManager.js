@@ -133,6 +133,7 @@ export class SceneManager {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 60);
+    this._updateCameraFov(window.innerWidth, window.innerHeight);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -148,12 +149,41 @@ export class SceneManager {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.info.autoReset = false;
 
+    this.rendererLabel = 'WebGL2 (ACES Filmic + HalfFloat Bloom)';
+    this.webgpuStatus = {
+      apiPresent: Boolean(navigator.gpu),
+      adapterAvailable: false,
+      adapterInfo: null,
+      active: false,
+    };
+
     this.scene.environment = createStudioEnvironment(this.renderer);
 
     this._buildCycloramaAndFloor();
     this._buildStudioLights();
     this._buildPostProcessing();
     this.setEnvironment(this.envId);
+    this._probeWebGPU();
+  }
+
+  async _probeWebGPU() {
+    if (!navigator.gpu) return;
+    try {
+      const adapter = await navigator.gpu.requestAdapter();
+      if (adapter) {
+        this.webgpuStatus.adapterAvailable = true;
+        this.webgpuStatus.adapterInfo = adapter.info?.description || adapter.info?.architecture || 'hardware-adapter';
+        // Lazy-verify native three/webgpu module readiness when explicitly requested via ?renderer=webgpu
+        if (this.config.rendererPref === 'webgpu') {
+          const webgpuMod = await import('three/webgpu');
+          if (webgpuMod?.WebGPURenderer) {
+            this.webgpuStatus.moduleReady = true;
+          }
+        }
+      }
+    } catch {
+      this.webgpuStatus.adapterAvailable = false;
+    }
   }
 
   _buildCycloramaAndFloor() {
@@ -294,9 +324,16 @@ export class SceneManager {
     this.groundShadow.scale.set(scale, scale, 1);
   }
 
-  resize(width, height) {
-    this.camera.aspect = width / height;
+  _updateCameraFov(width, height) {
+    const aspect = width / Math.max(height, 1);
+    this.camera.aspect = aspect;
+    // Widen FOV gracefully on narrow portrait phones so MOTE + orbital star-sphere stay 100% inside frame
+    this.camera.fov = aspect < 0.75 ? Math.min(48, 34 + (0.75 - aspect) * 44) : 34;
     this.camera.updateProjectionMatrix();
+  }
+
+  resize(width, height) {
+    this._updateCameraFov(width, height);
     const dpr = Math.min(window.devicePixelRatio || 1, this.config.profile.maxDpr);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(width, height);

@@ -47,6 +47,16 @@ function boot() {
     controls.updateDiagnostics(60, sceneMgr.sceneStats);
   }
 
+  // Show subtle return breadcrumb when embedded inside Things Unimagined Preview
+  const returnLink = document.getElementById('museum-return');
+  if (
+    returnLink &&
+    (window.location.pathname.includes('/things-unimagined-preview/') ||
+      new URLSearchParams(window.location.search).get('from') === 'museum')
+  ) {
+    returnLink.hidden = false;
+  }
+
   const controls = new MuseumControls({
     initialExpression: config.expression,
     initialEnv: config.env,
@@ -82,6 +92,7 @@ function boot() {
     },
     onCyclePose: () => {
       const clip = mote.cyclePoseClip();
+      if (clip) audio.playPoseChime();
       if (config.freeze) renderFrozenStep();
       return clip;
     },
@@ -136,6 +147,7 @@ function boot() {
     triggerJoy: () => {
       mote.behavior.triggerJoyHop();
       mote.emitInteractionBurst(null, 24, 1.0);
+      audio.playJoyChime(0.8);
       if (config.freeze) renderFrozenStep();
     },
     toggleChrome: () => controls.toggleChrome(),
@@ -152,8 +164,9 @@ function boot() {
       expression: mote.behavior.expressionId,
       env: sceneMgr.envId,
       tier: config.tier,
-      renderer: 'WebGL2 (ACES Filmic + HalfFloat Bloom)',
+      renderer: sceneMgr.rendererLabel,
       webgpuAvailable: Boolean(navigator.gpu),
+      webgpuStatus: sceneMgr.webgpuStatus,
       asset: mote.getAssetStatus(),
       calls: sceneMgr.sceneStats.calls,
       triangles: sceneMgr.sceneStats.triangles,
@@ -238,8 +251,9 @@ function boot() {
     const dt = Math.max(0, Math.min(rawDt, 0.05));
     elapsed += dt;
 
+    const audioEnergy = audio.getEnergy(dt);
     cameraRig.update(dt);
-    mote.update(dt, elapsed, sceneMgr.camera);
+    mote.update(dt, elapsed, sceneMgr.camera, audioEnergy);
     sceneMgr.updateShadowForHeight(mote.rig.position.y);
     sceneMgr.render();
 
@@ -256,7 +270,7 @@ function boot() {
   if (config.freeze) {
     renderFrozenStep();
   } else {
-    mote.update(0.016, 0.0, sceneMgr.camera);
+    mote.update(0.016, 0.0, sceneMgr.camera, 0);
     sceneMgr.render();
     controls.updateDiagnostics(60, sceneMgr.sceneStats);
     requestAnimationFrame(tick);

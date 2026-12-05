@@ -7,15 +7,46 @@ import { buildM2StandIn } from './M2StandInBuilder.js';
 const _tmpEuler = new THREE.Euler(0, 0, 0, 'XYZ');
 const _tmpQuat = new THREE.Quaternion();
 
+/** Critically/under-damped 1D harmonic spring for organic cloak, lantern & cosmic tendril overlap */
+class Spring1D {
+  constructor(stiffness = 28, damping = 6.5) {
+    this.value = 0;
+    this.velocity = 0;
+    this.stiffness = stiffness;
+    this.damping = damping;
+  }
+
+  impulse(deltaVel) {
+    this.velocity += deltaVel;
+  }
+
+  step(target, dt) {
+    const safeDt = Math.min(Math.max(dt, 0.001), 0.05);
+    const accel = (target - this.value) * this.stiffness - this.velocity * this.damping;
+    this.velocity += accel * safeDt;
+    this.value += this.velocity * safeDt;
+    return this.value;
+  }
+}
+
+const POSE_ORDER = [
+  'Idle_Explorer',
+  'Discovery_Wonder',
+  'Greeting_Wave',
+  'Inspect_Scan',
+  'Spin_Twirl',
+  'Joy_Celebrate',
+];
+
 /**
- * M2Organism — Production Phase 4 controller for MOTE M2 — The Explorer (Revision 010-robot).
+ * M2Organism — Production Phase 4/5 controller for MOTE M2 — The Explorer (Revision 010-robot).
  *
- * Drives our rigged, morph-targeted, real-time-optimized Blender GLB (`public/models/mote-m2.glb`):
+ * Drives our rigged, morph-targeted, Meshopt/WebP compressed Blender GLB (`public/models/mote-m2.glb`):
  * - 7 canonical facial expressions + natural blinking via real sculpted glTF morph targets
  * - Live cursor gaze tracking on Eye_L / Eye_R bones and expressive Brow_L / Brow_R animation
- * - Smooth crossfade between 3 embedded skeletal NLA clips (Idle_Explorer, Discovery_Wonder, Joy_Celebrate)
- * - Reactive porcelain cheek LEDs, ear-pod/shin/boot amber LEDs, rotating parallax cosmic belly,
- *   translucent golden-rimmed nebula appendages, floating orbital star-sphere, and flickering star lantern.
+ * - Smooth crossfade across 6 embedded skeletal NLA clips (Idle, Discovery, Wave, Scan, Twirl, Celebrate)
+ * - Real-time damped spring-physics secondary motion on Cloak_Skirt, Lantern_Swing, and Appendage_0..3
+ * - Audio-reactive cheek/amber/lantern LEDs & floating star-sphere resonance
  */
 export class M2Organism {
   constructor() {
@@ -40,6 +71,22 @@ export class M2Organism {
     this.turntableAngle = 0;
     this.manualPoseClip = null;
     this.hitTargets = [...this.standIn.hitTargets];
+
+    // Secondary-motion damped harmonic springs
+    this.prevFloatY = 0;
+    this.prevYaw = 0;
+    this.springs = {
+      cloakPitch: new Spring1D(26, 5.2),
+      cloakRoll: new Spring1D(22, 4.8),
+      lanternPitch: new Spring1D(18, 3.4),
+      lanternRoll: new Spring1D(16, 3.1),
+      appendages: [
+        new Spring1D(24, 4.4),
+        new Spring1D(20, 4.0),
+        new Spring1D(17, 3.7),
+        new Spring1D(15, 3.5),
+      ],
+    };
   }
 
   async tryAutoLoadBundledGlb(url = './models/mote-m2.glb') {
@@ -92,12 +139,13 @@ export class M2Organism {
       prev.crossFadeTo(next, fadeSec, false);
     }
     this.glbAsset.activeClipName = clipName;
+    this._impulseSecondarySprings(0.35);
     return true;
   }
 
   cyclePoseClip() {
     if (!this.glbAsset?.clipNames?.length) return null;
-    const order = ['Idle_Explorer', 'Discovery_Wonder', 'Joy_Celebrate'].filter((n) => this.glbAsset.actions[n]);
+    const order = POSE_ORDER.filter((n) => this.glbAsset.actions[n]);
     if (!order.length) return null;
     const idx = order.indexOf(this.glbAsset.activeClipName);
     const nextName = order[(idx + 1) % order.length];
@@ -110,6 +158,7 @@ export class M2Organism {
     if (!this.glbAsset) return 0;
     this.glbRotY = (this.glbRotY + Math.PI * 0.5) % (Math.PI * 2);
     this.glbAsset.container.rotation.y = this.glbRotY;
+    this._impulseSecondarySprings(0.65);
     return Math.round((this.glbRotY * 180) / Math.PI);
   }
 
@@ -128,8 +177,17 @@ export class M2Organism {
     }
   }
 
+  _impulseSecondarySprings(strength = 0.6) {
+    this.springs.cloakPitch.impulse(-1.4 * strength);
+    this.springs.cloakRoll.impulse(1.1 * strength);
+    this.springs.lanternPitch.impulse(2.2 * strength);
+    this.springs.lanternRoll.impulse(-1.8 * strength);
+    this.springs.appendages.forEach((s, i) => s.impulse((1.6 - i * 0.22) * strength));
+  }
+
   emitInteractionBurst(worldPoint, count = 20, speed = 1.0) {
     this.effects.emitBurst(worldPoint, count, speed);
+    this._impulseSecondarySprings(Math.min(1.2, 0.45 * speed));
   }
 
   getAssetStatus() {
@@ -142,6 +200,7 @@ export class M2Organism {
         bones: this.glbAsset.boneCount,
         morphs: this.glbAsset.morphTargetNames,
         animations: this.glbAsset.animationCount,
+        clipNames: this.glbAsset.clipNames,
         activeClip: this.glbAsset.activeClipName,
       };
     }
@@ -153,11 +212,12 @@ export class M2Organism {
       bones: 0,
       morphs: [],
       animations: 0,
+      clipNames: [],
       activeClip: null,
     };
   }
 
-  _applyGlbExpressionsAndRig(dt, time, pose) {
+  _applyGlbExpressionsAndRig(dt, time, pose, audioEnergy = 0) {
     const asset = this.glbAsset;
     if (!asset) return;
 
@@ -169,6 +229,10 @@ export class M2Organism {
         desired = 'Joy_Celebrate';
       } else if ((exprId === 'wonder' || exprId === 'surprise') && asset.actions.Discovery_Wonder) {
         desired = 'Discovery_Wonder';
+      } else if (exprId === 'curiosity' && asset.actions.Inspect_Scan) {
+        desired = 'Inspect_Scan';
+      } else if (exprId === 'wink' && asset.actions.Greeting_Wave) {
+        desired = 'Greeting_Wave';
       }
       if (asset.actions[desired] && asset.activeClipName !== desired) {
         this.setAnimationClip(desired, 0.45);
@@ -183,15 +247,20 @@ export class M2Organism {
     const exprId = this.behavior.expressionId;
     const isDelight = exprId === 'delight';
     const isWink = exprId === 'wink';
+    const audioMouthLift = audioEnergy * 0.24;
 
     const morphWeights = {
       blink_L: isDelight ? 0.0 : THREE.MathUtils.clamp(pose.blinkL, 0, 1),
       blink_R: isDelight ? 0.0 : THREE.MathUtils.clamp(pose.blinkR, 0, 1),
       squint_L: isDelight ? THREE.MathUtils.clamp(pose.blinkL, 0, 1) : isWink ? 0.16 : 0.0,
       squint_R: isDelight ? THREE.MathUtils.clamp(pose.blinkR, 0, 1) : 0.0,
-      mouth_close: THREE.MathUtils.clamp(1.0 - pose.mouthOpen * 1.15, 0, 1),
-      mouth_o: THREE.MathUtils.clamp(pose.mouthRound * pose.mouthOpen, 0, 1),
-      smile_wide: isDelight ? 0.85 : exprId === 'joy' ? 0.35 : isWink ? 0.45 : 0.0,
+      mouth_close: THREE.MathUtils.clamp(1.0 - (pose.mouthOpen + audioMouthLift) * 1.15, 0, 1),
+      mouth_o: THREE.MathUtils.clamp(pose.mouthRound * pose.mouthOpen + audioEnergy * 0.18, 0, 1),
+      smile_wide: THREE.MathUtils.clamp(
+        (isDelight ? 0.85 : exprId === 'joy' ? 0.35 : isWink ? 0.45 : 0.0) + audioEnergy * 0.14,
+        0,
+        1
+      ),
     };
 
     for (const mesh of asset.morphMeshes) {
@@ -228,7 +297,7 @@ export class M2Organism {
     const browR = asset.bones.brow_r;
     if (browL && asset.boneRest.brow_l) {
       const restL = asset.boneRest.brow_l;
-      const liftL = (pose.browRaise - 0.25) * 0.026 + pose.browTilt * 0.012;
+      const liftL = (pose.browRaise - 0.25) * 0.026 + pose.browTilt * 0.012 + audioEnergy * 0.006;
       browL.position.copy(restL.position);
       browL.position.y += liftL;
       _tmpEuler.set(0, 0, -pose.browTilt * 0.22, 'XYZ');
@@ -237,7 +306,7 @@ export class M2Organism {
     }
     if (browR && asset.boneRest.brow_r) {
       const restR = asset.boneRest.brow_r;
-      const liftR = (pose.browRaise - 0.25) * 0.026 - pose.browTilt * 0.012;
+      const liftR = (pose.browRaise - 0.25) * 0.026 - pose.browTilt * 0.012 + audioEnergy * 0.006;
       browR.position.copy(restR.position);
       browR.position.y += liftR;
       _tmpEuler.set(0, 0, pose.browTilt * 0.22, 'XYZ');
@@ -245,24 +314,75 @@ export class M2Organism {
       browR.quaternion.copy(restR.quaternion).multiply(_tmpQuat);
     }
 
-    // 4. Reactive LED glow on robot cheek bars, ear-pods/shins/heels, and flickering star lantern!
+    // 4. Real-time damped spring-physics secondary overlap on Cloak_Skirt, Lantern_Swing & Appendage_0..3!
+    const safeDt = Math.max(dt, 0.001);
+    const vy = THREE.MathUtils.clamp((pose.floatY - this.prevFloatY) / safeDt, -2.5, 2.5);
+    const curYaw = this.rig.rotation.y;
+    const yawVel = THREE.MathUtils.clamp((curYaw - this.prevYaw) / safeDt, -4.0, 4.0);
+    this.prevFloatY = pose.floatY;
+    this.prevYaw = curYaw;
+
+    const motionScale = this.behavior.calm ? 0.25 : 1.0;
+    const cloakP = this.springs.cloakPitch.step((-vy * 0.14 - Math.abs(yawVel) * 0.08) * motionScale, safeDt);
+    const cloakR = this.springs.cloakRoll.step((-yawVel * 0.10 - pose.bodySwayZ * 0.9) * motionScale, safeDt);
+    if (asset.bones.cloak_skirt) {
+      _tmpEuler.set(
+        THREE.MathUtils.clamp(cloakP, -0.22, 0.22),
+        0,
+        THREE.MathUtils.clamp(cloakR, -0.22, 0.22),
+        'XYZ'
+      );
+      _tmpQuat.setFromEuler(_tmpEuler);
+      asset.bones.cloak_skirt.quaternion.multiply(_tmpQuat);
+    }
+
+    const lantP = this.springs.lanternPitch.step((vy * 0.22 + Math.sin(time * 2.1) * 0.03) * motionScale, safeDt);
+    const lantR = this.springs.lanternRoll.step((-yawVel * 0.20 + pose.bodySwayZ * 1.4) * motionScale, safeDt);
+    if (asset.bones.lantern_swing) {
+      _tmpEuler.set(
+        THREE.MathUtils.clamp(lantP, -0.34, 0.34),
+        0,
+        THREE.MathUtils.clamp(lantR, -0.34, 0.34),
+        'XYZ'
+      );
+      _tmpQuat.setFromEuler(_tmpEuler);
+      asset.bones.lantern_swing.quaternion.multiply(_tmpQuat);
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const appBone = asset.bones[`appendage_${i}`];
+      if (!appBone) continue;
+      const targetWave =
+        (Math.sin(time * 2.3 - i * 0.65) * 0.045 - vy * (0.10 + i * 0.03) + audioEnergy * 0.06) * motionScale;
+      const springVal = this.springs.appendages[i].step(targetWave, safeDt);
+      _tmpEuler.set(
+        THREE.MathUtils.clamp(springVal, -0.26, 0.26),
+        THREE.MathUtils.clamp(-yawVel * (0.06 + i * 0.025) * motionScale, -0.24, 0.24),
+        0,
+        'XYZ'
+      );
+      _tmpQuat.setFromEuler(_tmpEuler);
+      appBone.quaternion.multiply(_tmpQuat);
+    }
+
+    // 5. Reactive LED glow on robot cheek bars, ear-pods/shins/heels, and flickering star lantern!
     const ledPulse = 0.92 + 0.08 * Math.sin(time * 2.4);
     for (const m of asset.ledMaterials.cheek) {
-      m.emissiveIntensity = (1.35 + pose.blush * 0.72 + pose.energy * 0.35) * ledPulse;
+      m.emissiveIntensity = (1.35 + pose.blush * 0.72 + pose.energy * 0.35 + audioEnergy * 0.85) * ledPulse;
     }
     for (const m of asset.ledMaterials.amber) {
-      m.emissiveIntensity = (1.65 + pose.energy * 0.45) * (0.94 + 0.06 * Math.sin(time * 3.1));
+      m.emissiveIntensity = (1.65 + pose.energy * 0.45 + audioEnergy * 0.95) * (0.94 + 0.06 * Math.sin(time * 3.1));
     }
     const lanternFlicker = 0.90 + 0.10 * Math.sin(time * 5.8) * Math.cos(time * 3.4);
     for (const m of asset.ledMaterials.lantern) {
       const baseInt = m.name === 'M2_Lantern_Star' ? 2.4 : 1.15;
-      m.emissiveIntensity = baseInt * lanternFlicker;
+      m.emissiveIntensity = (baseInt + audioEnergy * 0.65) * lanternFlicker;
     }
 
-    this.glbLoader.update(time, pose.energy, pose.blush);
+    this.glbLoader.update(time, Math.min(1.0, pose.energy + audioEnergy * 0.45), pose.blush);
   }
 
-  update(dt, time, camera) {
+  update(dt, time, camera, audioEnergy = 0) {
     const pose = this.behavior.update(dt, time);
 
     if (this.turntable && !this.behavior.calm) {
@@ -279,7 +399,7 @@ export class M2Organism {
     this.effects.root.rotation.y = this.turntableAngle;
 
     if (this.glbAsset && this.showGlb) {
-      this._applyGlbExpressionsAndRig(dt, time, pose);
+      this._applyGlbExpressionsAndRig(dt, time, pose, audioEnergy);
     }
 
     if (this.standIn.root.visible) {

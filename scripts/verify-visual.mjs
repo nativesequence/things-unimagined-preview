@@ -19,6 +19,7 @@ const MIME = {
   '.json': 'application/json',
   '.glb': 'model/gltf-binary',
   '.gltf': 'model/gltf+json',
+  '.wasm': 'application/wasm',
 };
 
 function startStaticServer() {
@@ -208,16 +209,19 @@ async function run() {
     if (!stats || stats.asset?.mode !== 'glb') {
       throw new Error('Expected rigged GLB to auto-load, got: ' + JSON.stringify(stats));
     }
+    if ((stats.asset?.animations || 0) < 6) {
+      throw new Error('Expected 6 embedded NLA clips, got: ' + JSON.stringify(stats.asset));
+    }
 
     const staticShots = [];
-    const captureStatic = async (filename) => {
+    const captureStatic = async (filename, minBytes = 120000) => {
       await cdp.eval('window.__projectMote.renderNow()');
       await sleep(120);
       const fPath = path.join(outDir, filename);
       await cdp.screenshot(fPath);
       const sz = fs.statSync(fPath).size;
       staticShots.push({ filename, bytes: sz });
-      if (sz < 120000) {
+      if (sz < minBytes) {
         throw new Error(`Blank/dark verification screenshot detected: ${filename} (${sz} bytes)`);
       }
     };
@@ -247,20 +251,37 @@ async function run() {
     await sleep(500);
     await captureStatic('05-m2-gallery-delight.png');
 
-    // 6. Playful Wink expression in Sanctuary
-    await cdp.eval('window.__projectMote.setEnvironment("sanctuary"); window.__projectMote.setExpression("wink");');
+    // 6. Playful Wink + Greeting_Wave pose in Sanctuary
+    await cdp.eval('window.__projectMote.setEnvironment("sanctuary"); window.__projectMote.setExpression("wink"); window.__projectMote.setPose("Greeting_Wave");');
     await sleep(500);
     await captureStatic('06-m2-sanctuary-wink.png');
+
+    // 7. Mobile viewport (390x844) with Greeting_Wave + Joy expression
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true,
+    });
+    await cdp.eval('window.__projectMote.setExpression("joy"); window.__projectMote.setPose("Greeting_Wave"); window.__projectMote.snapCamera("hero");');
+    await sleep(500);
+    await captureStatic('07-m2-mobile-wave.png', 90000);
     console.log('Static verification PNG sizes:', JSON.stringify(staticShots));
 
-    // 7. Live (non-frozen) multi-frame stability check — guarantees zero frame blinking!
+    // Restore desktop viewport for live (non-frozen) multi-frame stability check
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 1080,
+      height: 1080,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
     await cdp.send('Page.navigate', { url: `${url}/` });
     await sleep(1400);
     await cdp.eval('window.__projectMote && window.__projectMote.readyPromise');
     await sleep(600);
     const liveSizes = [];
     for (let i = 1; i <= 4; i++) {
-      const fPath = path.join(outDir, `07-live-frame-${i}.png`);
+      const fPath = path.join(outDir, `08-live-frame-${i}.png`);
       await cdp.screenshot(fPath);
       liveSizes.push(fs.statSync(fPath).size);
       await sleep(350);

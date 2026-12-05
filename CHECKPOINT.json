@@ -1,22 +1,25 @@
 {
   "project": "Project MOTE — M2 The Explorer",
   "schema_version": 1,
-  "phase": 4,
-  "milestone": "Phase 4 Complete — Rigged, Morph-Targeted, Real-Time WebGL2/WebGPU Living Explorer (Revision 010-robot)",
+  "phase": 5,
+  "milestone": "Phase 4 & 5 Complete — 2.95 MB Draco+WebP 6-Clip Living Master Live on things-unimagined-preview",
   "active_branch": "rebirth/m2-the-explorer",
   "repository_url": "https://github.com/nativesequence/mote",
+  "preview_deployment_url": "https://nativesequence.github.io/things-unimagined-preview/mote/",
+  "preview_repository_commit": "1b8ff45772bfa52d1ffc3b8b5343a3c00a12b0cd",
   "latest_synchronized_commit": "758316851c659bf75567c43466dfdfaebaf2d2a4",
   "remote_sync_status": "local_commit_ready_pending_push_scope",
-  "verification_scope": "Remote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not attached to this VM's scoped GitHub push token (HTTP 403). Revisions 009 (organic), 010-robot (static master), and Phase 4 rigged/runtime deliverables plus all LFS objects are cleanly committed and SHA-256 verified locally.",
-  "last_completed_task": "Completed Phase 4 end-to-end on user-approved Revision 010-robot: 26-bone hierarchical mechanical skeleton (M2_Armature), 7 sculpted facial morph targets across Head/Lashes/Tooth/Tongue, 3 loopable glTF NLA animation clips (Idle_Explorer, Discovery_Wonder, Joy_Celebrate), 85% runtime triangle optimization (1,236,092 -> 182,350 polys, 13.6 MB runtime GLB) with baked ORM/emissive maps, Blender 4.3.2 clean reimport & Cycles proof renders, and live Three.js real-time showcase integration verified in headless Chrome across all 6 views + 4 live animation frames with 0 console errors.",
-  "current_unfinished_task": "Attach nativesequence/mote to project GitHub resources and push local commits on rebirth/m2-the-explorer; optional future Phase 5 embedding into Things Unimagined website.",
-  "canonical_source_asset_version": "010-robot-rigged",
+  "verification_scope": "things-unimagined-preview is pushed live to origin/main at 1b8ff45772bfa52d1ffc3b8b5343a3c00a12b0cd. Remote nativesequence/mote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not yet attached to this VM's scoped GitHub push token (HTTP 403). All local commits, Git LFS objects, and SHA-256 digests in nativesequence/mote are cleanly committed and verified.",
+  "last_completed_task": "Completed Items 1-4 end-to-end: expanded rig to 6 loopable glTF NLA clips (Idle_Explorer, Discovery_Wonder, Greeting_Wave, Inspect_Scan, Spin_Twirl, Joy_Celebrate) with 4-pose Cycles proof sheet, added damped spring-physics secondary motion (Cloak_Skirt, Lantern_Swing, Appendage_0..3) and audio-reactive LED/mouth resonance, compressed runtime GLB 78.6% (13.76 MB -> 2.95 MB via Draco + EXT_texture_webp + self-hosted ./draco/ WASM) with WebGPU adapter probing and responsive mobile portrait layout, verified desktop + mobile + live frames in headless Chrome (0 errors), and deployed live into nativesequence/things-unimagined-preview at /mote/ (commit 1b8ff45).",
+  "current_unfinished_task": "Attach nativesequence/mote to project GitHub resources and run git push origin rebirth/m2-the-explorer to synchronize local commits and LFS masters to GitHub.",
+  "canonical_source_asset_version": "010-robot-web-v2",
   "preserved_organic_baseline_version": "009",
   "required_asset_locations": [
     "references/original/M2-Rebirth-1448.png",
     "references/variants/M2-Robot-Concept.png",
     "assets/mote/source/M2-master-010-robot-rigged.blend",
     "assets/mote/exports/M2-master-010-robot-runtime.glb",
+    "assets/mote/exports/M2-master-010-robot-web.glb",
     "public/models/mote-m2.glb",
     "assets/mote/source/M2-master-010-robot.blend",
     "assets/mote/source/M2-master-010-robot-hero.blend",
@@ -27,6 +30,7 @@
   ],
   "latest_render_locations": [
     "assets/mote/renders/010-robot-expressions-sheet.png",
+    "assets/mote/renders/010-robot-poses-sheet.png",
     "assets/mote/renders/010-robot-rig-pose-test.png",
     "assets/mote/renders/browser-010-robot-hero-sanctuary.png",
     "assets/mote/renders/browser-010-robot-front-turnaround.png",
@@ -34,7 +38,7 @@
     "assets/mote/renders/browser-010-robot-face-wonder.png",
     "assets/mote/renders/browser-010-robot-gallery-delight.png",
     "assets/mote/renders/browser-010-robot-sanctuary-wink.png",
-    "assets/mote/renders/010-robot-cinematic-hero.png"
+    "assets/mote/renders/browser-010-robot-mobile-wave.png"
   ],
   "comparison_locations": [
     "assets/mote/comparisons/010-robot-turnaround-comparison.png",
@@ -48,5 +52,6 @@
   "static_master_checkpoint_reached": true,
   "user_approval_status": "approved_010_robot",
   "phase4_runtime_complete": true,
-  "recommended_next_action": "Attach nativesequence/mote to project resources and push rebirth/m2-the-explorer; optionally embed public/models/mote-m2.glb and the Three.js runtime into the Things Unimagined site when ready."
+  "phase5_preview_integrated": true,
+  "recommended_next_action": "Attach nativesequence/mote to project resources and push rebirth/m2-the-explorer; test MOTE live at https://nativesequence.github.io/things-unimagined-preview/mote/ before promoting to production thingsunimagined.com."
 }

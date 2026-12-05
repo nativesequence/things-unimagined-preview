@@ -6,7 +6,7 @@
 export function resolveRuntimeConfig() {
   const params = new URLSearchParams(window.location.search);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
-  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || window.innerWidth <= 540;
 
   let tier = (params.get('tier') || '').toLowerCase();
   if (!['high', 'balanced', 'low'].includes(tier)) {
@@ -48,6 +48,8 @@ export function resolveRuntimeConfig() {
   const rawEnv = (params.get('env') || 'sanctuary').toLowerCase();
   const env = validEnvs.includes(rawEnv) ? rawEnv : 'sanctuary';
 
+  const rendererPref = (params.get('renderer') || 'auto').toLowerCase();
+
   return {
     tier,
     profile: tierProfiles[tier],
@@ -57,5 +59,7 @@ export function resolveRuntimeConfig() {
     fx: params.get('fx') !== '0',
     debug: params.get('debug') === '1',
     freeze: params.get('freeze') === '1',
+    isMobile,
+    rendererPref: ['webgpu', 'webgl2', 'auto'].includes(rendererPref) ? rendererPref : 'auto',
   };
 }

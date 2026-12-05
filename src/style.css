@@ -76,6 +76,36 @@ body {
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
+.museum-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.museum-return:hover {
+  background: var(--surface-hover);
+  transform: translateX(-2px);
+}
+
+.museum-return[hidden] {
+  display: none;
+}
+
 .plaque-eyebrow {
   margin: 0 0 4px;
   font-size: 10px;
@@ -445,6 +475,61 @@ body.chrome-hidden .chrome-toggle:hover {
 
   .whisper-hint {
     bottom: 66px;
+    font-size: 9.5px;
+    max-width: calc(100vw - 28px);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 720px) {
+  .plaque {
+    top: 12px;
+    left: 14px;
+    right: 14px;
+  }
+
+  .plaque-eyebrow {
+    font-size: 8.5px;
+    letter-spacing: 0.16em;
+  }
+
+  .plaque-title {
+    font-size: 22px;
+  }
+
+  .plaque-edition {
+    display: inline;
+    margin-left: 8px;
+    font-size: 9.5px;
+  }
+
+  .plaque-asset {
+    font-size: 8.5px;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-tools {
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+
+  .top-tools::-webkit-scrollbar {
+    display: none;
+  }
+
+  .diagnostics {
+    top: 112px;
+    right: 12px;
     font-size: 9.5px;
   }
 }

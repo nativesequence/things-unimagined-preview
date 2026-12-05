@@ -18,7 +18,7 @@ export class M2GlbLoader {
     this.loader.setMeshoptDecoder(MeshoptDecoder);
 
     const draco = new DRACOLoader();
-    draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+    draco.setDecoderPath('./draco/');
     this.loader.setDRACOLoader(draco);
 
     this.liveUniforms = {

@@ -841,6 +841,87 @@ def build_animations(arm_ob: bpy.types.Object) -> None:
         _key_rot("Cloak_Skirt", f, (-6.0 if dz > 0.05 else 3.0, 0.0, 0.0))
     _stash_action("Joy_Celebrate")
 
+    # --- Clip 4: Greeting_Wave (96 frames = 3.2s warm friendly right-hand wave!) ---
+    _clear_pose()
+    act4 = bpy.data.actions.new("Greeting_Wave")
+    arm_ob.animation_data.action = act4
+    wave_frames = [
+        (1, 0.0, 0.0, 0.0, 0.0, 0.0),
+        (18, 0.015, 112.0, -24.0, 14.0, -16.0),
+        (32, 0.022, 116.0, -28.0, -18.0, 18.0),
+        (48, 0.018, 114.0, -24.0, 16.0, -18.0),
+        (64, 0.022, 116.0, -28.0, -16.0, 16.0),
+        (80, 0.012, 106.0, -20.0, 8.0, -8.0),
+        (97, 0.0, 0.0, 0.0, 0.0, 0.0),
+    ]
+    for f, dz, arm_r_y, arm_r_x, fore_r_y, hand_r_z in wave_frames:
+        ph = 2.0 * pi * (f - 1) / 96.0
+        _key_loc("Pelvis", f, (0.0, 0.0, dz))
+        _key_rot("Spine", f, (-2.0 * sin(ph), -3.5 * sin(ph), -5.0 * sin(ph * 0.5)))
+        _key_rot("Head", f, (-5.0 * sin(ph * 0.5), 7.5 * sin(ph * 0.5), -6.5 * sin(ph * 0.5)))
+        _key_rot("UpperArm_R", f, (arm_r_x, arm_r_y, -8.0 if arm_r_y > 10 else 0.0))
+        _key_rot("Forearm_R", f, (-14.0 if arm_r_y > 10 else 0.0, fore_r_y, 0.0))
+        _key_rot("Hand_R", f, (0.0, 0.0, hand_r_z))
+        _key_rot("UpperArm_L", f, (-4.0 * sin(ph), -6.0 * sin(ph), 0.0))
+        _key_rot("Lantern_Swing", f, (6.5 * sin(ph + 0.5), 5.0 * cos(ph), 0.0))
+        _key_rot("Cloak_Skirt", f, (3.0 * sin(ph), 0.0, -3.5 * sin(ph * 0.5)))
+        for idx in range(4):
+            _key_rot(f"Appendage_{idx}", f, (4.5 * sin(ph + idx * 0.6), 3.5 * cos(ph + idx * 0.45), 0.0))
+    _stash_action("Greeting_Wave")
+
+    # --- Clip 5: Inspect_Scan (120 frames = 4.0s curious explorer forward scan!) ---
+    _clear_pose()
+    act5 = bpy.data.actions.new("Inspect_Scan")
+    arm_ob.animation_data.action = act5
+    scan_frames = [
+        (1, 0.0, 0.0, 0.0, 0.0),
+        (25, 6.5, 14.0, 6.0, -38.0),
+        (61, 8.0, 0.0, -4.0, -48.0),
+        (95, 6.5, -14.0, -6.0, -38.0),
+        (121, 0.0, 0.0, 0.0, 0.0),
+    ]
+    for f, spine_x, head_z, head_roll, arm_x in scan_frames:
+        ph = 2.0 * pi * (f - 1) / 120.0
+        _key_loc("Pelvis", f, (0.0, -0.015 * sin(ph * 0.5), -0.010 * sin(ph * 0.5)))
+        _key_rot("Spine", f, (spine_x, 0.0, head_z * 0.25))
+        _key_rot("Head", f, (4.5 * sin(ph * 0.5), head_roll, head_z))
+        _key_rot("UpperArm_L", f, (arm_x, -26.0 * sin(ph * 0.5), 10.0 * sin(ph * 0.5)))
+        _key_rot("UpperArm_R", f, (arm_x, 26.0 * sin(ph * 0.5), -10.0 * sin(ph * 0.5)))
+        _key_rot("Forearm_L", f, (-18.0 * sin(ph * 0.5), 14.0 * sin(ph * 0.5), 0.0))
+        _key_rot("Forearm_R", f, (-18.0 * sin(ph * 0.5), -14.0 * sin(ph * 0.5), 0.0))
+        _key_rot("Lantern_Swing", f, (8.0 * sin(ph * 0.5), 4.0 * cos(ph), 0.0))
+        _key_rot("Cloak_Skirt", f, (-4.5 * sin(ph * 0.5), 0.0, head_z * 0.18))
+        for idx in range(4):
+            _key_rot(f"Appendage_{idx}", f, (5.0 * sin(ph + idx * 0.5), 4.2 * cos(ph + idx * 0.6), 0.0))
+    _stash_action("Inspect_Scan")
+
+    # --- Clip 6: Spin_Twirl (96 frames = 3.2s buoyant 360-degree celebratory twirl!) ---
+    _clear_pose()
+    act6 = bpy.data.actions.new("Spin_Twirl")
+    arm_ob.animation_data.action = act6
+    twirl_frames = [
+        (1, 0.0, 0.0, 0.0, 0.0),
+        (25, 90.0, 0.085, -72.0, 72.0),
+        (49, 180.0, 0.115, -88.0, 88.0),
+        (73, 270.0, 0.085, -72.0, 72.0),
+        (97, 360.0, 0.0, 0.0, 0.0),
+    ]
+    for f, yaw_deg, dz, arm_l_y, arm_r_y in twirl_frames:
+        ph = 2.0 * pi * (f - 1) / 96.0
+        # Root bone tail is along +Z, so bone-local Y axis == world +Z yaw (exact monotonic 0 -> 360 deg spin!)
+        pb["Root"].rotation_euler = Euler((0.0, math.radians(yaw_deg), 0.0), "XYZ")
+        pb["Root"].keyframe_insert(data_path="rotation_euler", frame=f)
+        _key_loc("Pelvis", f, (0.0, 0.0, dz))
+        _key_rot("Spine", f, (-3.5 * sin(ph * 0.5), 0.0, 0.0))
+        _key_rot("Head", f, (-6.0 * sin(ph * 0.5), 5.0 * sin(ph), 0.0))
+        _key_rot("UpperArm_L", f, (-14.0 * sin(ph * 0.5), arm_l_y, 0.0))
+        _key_rot("UpperArm_R", f, (-14.0 * sin(ph * 0.5), arm_r_y, 0.0))
+        _key_rot("Cloak_Skirt", f, (-11.0 * sin(ph * 0.5), 0.0, -14.0 * sin(ph * 0.5)))
+        _key_rot("Lantern_Swing", f, (12.0 * sin(ph * 0.5), -18.0 * sin(ph * 0.5), 0.0))
+        for idx in range(4):
+            _key_rot(f"Appendage_{idx}", f, (8.0 * sin(ph * 0.5), -14.0 * sin(ph * 0.5), -10.0 * sin(ph * 0.5)))
+    _stash_action("Spin_Twirl")
+
     _clear_pose()
 
 
@@ -941,11 +1022,12 @@ for idx, (label, p_img) in enumerate(tiles):
     draw.text((x + 8, y + res + 6), f"{{idx + 1}}. {{label}}", font=font, fill="#f6c77a")
 x8 = pad + 3 * (res + pad)
 y8 = pad + 1 * (res + lbl_h + pad)
-draw.text((x8 + 18, y8 + 60), "MOTE M2 | REV 010-ROBOT", font=font, fill="#f6c77a")
-draw.text((x8 + 18, y8 + 98), "PHASE 4 RIG & MORPHS", font=font, fill="#e8e1d8")
-draw.text((x8 + 18, y8 + 136), "7 Canonical Expressions", font=font, fill="#c9bfd4")
-draw.text((x8 + 18, y8 + 168), "24-Bone Skeleton", font=font, fill="#c9bfd4")
-draw.text((x8 + 18, y8 + 200), "Blender 4.3.2 Cycles + OIDN", font=font, fill="#c9bfd4")
+draw.text((x8 + 18, y8 + 52), "MOTE M2 | REV 010-ROBOT", font=font, fill="#f6c77a")
+draw.text((x8 + 18, y8 + 88), "PHASE 4/5 LIVING MASTER", font=font, fill="#e8e1d8")
+draw.text((x8 + 18, y8 + 124), "7 Canonical Expressions", font=font, fill="#c9bfd4")
+draw.text((x8 + 18, y8 + 156), "26-Bone Mechanical Rig", font=font, fill="#c9bfd4")
+draw.text((x8 + 18, y8 + 188), "6 Loopable NLA Clips", font=font, fill="#c9bfd4")
+draw.text((x8 + 18, y8 + 220), "Blender 4.3.2 Cycles + OIDN", font=font, fill="#c9bfd4")
 board.save({json.dumps(str(sheet_path))}, optimize=True)
 """
     subprocess.run(["python3", "-c", compose_py], check=True)
@@ -954,34 +1036,74 @@ board.save({json.dumps(str(sheet_path))}, optimize=True)
     return sheet_path
 
 
-def render_rig_pose_validation(arm_ob: bpy.types.Object, samples: int = 32, res: int = 576) -> Path:
-    """Render the actual exported Discovery_Wonder NLA clip at frame 55 to prove clean mechanical rigging."""
-    nla_tracks = list(arm_ob.animation_data.nla_tracks) if arm_ob.animation_data else []
-    for tr in nla_tracks:
-        tr.mute = (tr.name != "Discovery_Wonder")
+def render_rig_pose_validation(arm_ob: bpy.types.Object, samples: int = 28, res: int = 512) -> Path:
+    """Render 4 exported NLA clips (Discovery_Wonder, Greeting_Wave, Inspect_Scan, Spin_Twirl) into a proof sheet."""
+    import json
+    import subprocess
 
+    nla_tracks = list(arm_ob.animation_data.nla_tracks) if arm_ob.animation_data else []
     scene = bpy.context.scene
-    scene.frame_set(55)
     scene.camera = bpy.data.objects["Cam_ThreeQuarter"]
     scene.cycles.samples = samples
-    scene.render.resolution_x = int(res * 0.85)
-    scene.render.resolution_y = res
-    out_path = ROOT / "assets" / "mote" / "renders" / "010-robot-rig-pose-test.png"
-    scene.render.filepath = str(out_path)
-    bpy.ops.render.render(write_still=True)
+    w = int(res * 0.85)
+    h = res
+    scene.render.resolution_x = w
+    scene.render.resolution_y = h
+    scene.render.resolution_percentage = 100
+
+    pose_specs = [
+        ("Discovery_Wonder", 55, "DISCOVERY WONDER (f55)"),
+        ("Greeting_Wave", 32, "GREETING WAVE (f32)"),
+        ("Inspect_Scan", 25, "INSPECT SCAN (f25)"),
+        ("Spin_Twirl", 25, "SPIN TWIRL (f25 · 90°)"),
+    ]
+    tmp_dir = ROOT / "assets" / "mote" / "renders" / "_pose_tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tiles: list[list[str]] = []
+
+    for clip_name, frame_no, label in pose_specs:
+        for tr in nla_tracks:
+            tr.mute = (tr.name != clip_name)
+        scene.frame_set(frame_no)
+        out_p = tmp_dir / f"{clip_name.lower()}.png"
+        scene.render.filepath = str(out_p)
+        bpy.ops.render.render(write_still=True)
+        tiles.append([label, str(out_p)])
+        if clip_name == "Discovery_Wonder":
+            shutil.copy2(out_p, ROOT / "assets" / "mote" / "renders" / "010-robot-rig-pose-test.png")
 
     # Unmute all NLA tracks & return to frame 1 before glTF export
     for tr in nla_tracks:
         tr.mute = False
     scene.frame_set(1)
-    print(f"Saved skeletal rig pose proof render: {out_path}")
-    return out_path
+
+    sheet_path = ROOT / "assets" / "mote" / "renders" / "010-robot-poses-sheet.png"
+    compose_py = f"""
+import json
+from PIL import Image, ImageDraw, ImageFont
+tiles = json.loads({json.dumps(json.dumps(tiles))})
+w, h, pad, lbl_h = {w}, {h}, 14, 34
+board = Image.new("RGB", (4 * w + 5 * pad, h + lbl_h + 2 * pad), "#17141c")
+draw = ImageDraw.Draw(board)
+font = ImageFont.load_default(size=18)
+for idx, (label, p_img) in enumerate(tiles):
+    x = pad + idx * (w + pad)
+    y = pad
+    board.paste(Image.open(p_img).convert("RGB"), (x, y))
+    draw.text((x + 8, y + h + 6), f"{{idx + 1}}. {{label}}", font=font, fill="#f6c77a")
+board.save({json.dumps(str(sheet_path))}, optimize=True)
+"""
+    subprocess.run(["python3", "-c", compose_py], check=True)
+    shutil.rmtree(tmp_dir, ignore_errors=True)
+    print(f"Saved 4-pose Cycles proof sheet: {sheet_path}")
+    return sheet_path
 
 
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-renders", action="store_true")
+    parser.add_argument("--skip-expressions", action="store_true")
     parser.add_argument("--samples", type=int, default=24)
     args = parser.parse_args(argv)
 
@@ -992,13 +1114,13 @@ def main() -> None:
     # 2. Author all 7 sculpted facial morph targets + synchronized lashes/teeth/tongue
     build_facial_morph_targets(head)
 
-    # 3. Optimize curve/subsurf density for real-time 60fps browser budget (~65-95K tris)
+    # 3. Optimize curve/subsurf density for real-time 60fps browser budget
     _optimize_geometry_for_runtime()
 
-    # 4. Build 24-bone mechanical armature & rigid/gradient skinning
+    # 4. Build 26-bone mechanical armature & rigid/gradient skinning
     arm_ob = build_armature_and_skin()
 
-    # 5. Author 3 loopable glTF NLA animation clips
+    # 5. Author 6 loopable glTF NLA animation clips
     build_animations(arm_ob)
 
     # 6. Save authoritative editable rigged Blender master (with full Cycles materials intact!)
@@ -1007,10 +1129,11 @@ def main() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=str(rig_blend), compress=True)
     print(f"Saved authoritative rigged master: {rig_blend}")
 
-    # 7. Render Cycles 7-expression & skeletal rig proof sheets before modifying materials for glTF
+    # 7. Render Cycles 7-expression & 4-pose skeletal rig proof sheets before modifying materials for glTF
     if not args.skip_renders:
-        render_expression_validation_sheet(arm_ob, samples=args.samples, res=384)
-        render_rig_pose_validation(arm_ob, samples=args.samples + 6, res=576)
+        if not args.skip_expressions:
+            render_expression_validation_sheet(arm_ob, samples=args.samples, res=384)
+        render_rig_pose_validation(arm_ob, samples=args.samples + 4, res=512)
 
     # 8. Convert Cycles-only translucent/emission shaders into glTF-clean Principled BSDF & export runtime GLB!
     _prepare_gltf_compatible_materials()

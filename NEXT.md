@@ -1,7 +1,5 @@
 # Next Production Task
 
-1. **Synchronize Local Commits to GitHub**: Attach `nativesequence/mote` to project resources (or run from an environment with push scope) and execute `git push origin rebirth/m2-the-explorer` to synchronize Revisions `009`, `010-robot`, and Phase 4 rigged/runtime deliverables + Git LFS assets.
-2. **Optional Phase 5 — Things Unimagined Production Embedding**:
-   - Embed `public/models/mote-m2.glb` + `src/mote/{M2GlbLoader,M2Organism,M2CosmicEffects,BehaviorEngine}.js` into the Things Unimagined interactive canvas when ready for public launch.
-   - Optional WebGPU TSL node-material path (`three/webgpu` is already bundled in `three@0.187.0` and `webgpuAvailable` is probed live) alongside the verified WebGL2 ACES Filmic + HalfFloat Bloom renderer.
-   - Optional further LOD / Meshopt + KTX2/Draco compression pass if an ultra-light mobile bundle (`< 4 MB`) is needed for slow mobile connections.
+1. **Sync `nativesequence/mote` to GitHub**: Attach `nativesequence/mote` to this project's GitHub resources (or push from a machine with push access) and run `git push origin rebirth/m2-the-explorer` to synchronize all Phase 1–5 source masters, Git LFS assets, and scripts.
+2. **Experience MOTE Live on Preview**: Open `https://nativesequence.github.io/things-unimagined-preview/` (click `MOTE` in the top-right nav pill) or go directly to `https://nativesequence.github.io/things-unimagined-preview/mote/` on both desktop and phone — try all 7 moods, all 6 poses (`Pose` button or `P` key), drag-orbiting, petting, clicking for harmonic chimes, and toggling Sound/Light presets.
+3. **Promote to Production (`thingsunimagined.com`)**: Once happy with the preview experience, explicitly request promotion into production `things-unimagined`.

@@ -6,10 +6,14 @@ export class CosmicAudio {
   constructor() {
     this.ctx = null;
     this.master = null;
+    this.analyser = null;
+    this.analyserBins = null;
     this.ambientGain = null;
     this.enabled = false;
     this.oscNodes = [];
     this.lastPetChime = 0;
+    this.pulseEnergy = 0;
+    this.smoothEnergy = 0;
   }
 
   toggle() {
@@ -30,7 +34,14 @@ export class CosmicAudio {
       this.ctx = new AudioCtx();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.0001;
-      this.master.connect(this.ctx.destination);
+
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 128;
+      this.analyser.smoothingTimeConstant = 0.78;
+      this.analyserBins = new Uint8Array(this.analyser.frequencyBinCount);
+
+      this.master.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
 
       this._startAmbientPad();
     }
@@ -82,6 +93,7 @@ export class CosmicAudio {
 
   /** Ethereal glass-harp ascending arpeggio when MOTE hops or is clicked */
   playJoyChime(volume = 0.8) {
+    this.pulseEnergy = Math.min(1.0, this.pulseEnergy + 0.85 * volume);
     if (!this.enabled || !this.ctx) return;
     const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // C5 E5 G5 B5 D6
     const now = this.ctx.currentTime;
@@ -116,8 +128,30 @@ export class CosmicAudio {
     });
   }
 
+  /** Soft two-note robotic celesta chirp when switching animation poses */
+  playPoseChime() {
+    this.pulseEnergy = Math.min(1.0, this.pulseEnergy + 0.48);
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    [659.25, 880.0].forEach((freq, i) => {
+      const t = now + i * 0.075;
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+      osc.connect(env);
+      env.connect(this.master);
+      osc.start(t);
+      osc.stop(t + 0.5);
+    });
+  }
+
   /** Soft crystal sparkle note when petting MOTE's translucent hood */
   playPetSparkle() {
+    this.pulseEnergy = Math.min(1.0, this.pulseEnergy + 0.28);
     if (!this.enabled || !this.ctx) return;
     const now = this.ctx.currentTime;
     if (now - this.lastPetChime < 0.16) return;
@@ -138,5 +172,20 @@ export class CosmicAudio {
     env.connect(this.master);
     osc.start(now);
     osc.stop(now + 0.6);
+  }
+
+  /** Smooth 0..1 audio-reactive resonance signal driving cheek/amber LEDs & gentle voice shimmer */
+  getEnergy(dt = 0.016) {
+    let liveLevel = 0;
+    if (this.enabled && this.analyser && this.analyserBins) {
+      this.analyser.getByteFrequencyData(this.analyserBins);
+      let sum = 0;
+      for (let i = 0; i < 24; i++) sum += this.analyserBins[i];
+      liveLevel = Math.min(1.0, (sum / (24 * 255)) * 2.4);
+    }
+    this.pulseEnergy *= Math.exp(-dt * 2.6);
+    const target = Math.max(liveLevel, this.pulseEnergy);
+    this.smoothEnergy += (target - this.smoothEnergy) * Math.min(1.0, dt * 12.0);
+    return this.smoothEnergy;
   }
 }

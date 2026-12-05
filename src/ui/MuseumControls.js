@@ -143,6 +143,10 @@ export class MuseumControls {
       const key = e.key.toLowerCase();
       if (key === 'h') this.toggleChrome();
       if (key === 'd') this.toggleDiagnostics();
+      if (key === 'p') {
+        const clip = onCyclePose?.();
+        if (clip) this.setPoseLabel(clip);
+      }
       if (key === 'r') {
         this.setActiveCamera('hero');
         onCameraPreset('hero');
@@ -173,13 +177,23 @@ export class MuseumControls {
 
   setPoseLabel(clipName) {
     if (!this.btnPose) return;
-    const short = clipName === 'Discovery_Wonder' ? 'Discovery' : clipName === 'Joy_Celebrate' ? 'Celebrate' : 'Idle';
-    this.btnPose.textContent = `Pose: ${short}`;
+    const labels = {
+      Idle_Explorer: 'Idle',
+      Discovery_Wonder: 'Discovery',
+      Greeting_Wave: 'Wave',
+      Inspect_Scan: 'Scan',
+      Spin_Twirl: 'Twirl',
+      Joy_Celebrate: 'Celebrate',
+    };
+    this.btnPose.textContent = `Pose: ${labels[clipName] || 'Idle'}`;
   }
 
   setAssetStatus(status) {
     if (status.mode === 'glb') {
-      const rigTag = status.bones > 0 ? ` · ${status.bones} Bones · ${status.morphs?.length || 0} Morphs` : '';
+      const rigTag =
+        status.bones > 0
+          ? ` · ${status.bones} Bones · ${status.morphs?.length || 0} Morphs${status.animations ? ` · ${status.animations} Clips` : ''}`
+          : '';
       this.assetBadge.textContent = `${status.source}${rigTag}`;
       this.assetBadge.classList.add('is-glb');
       this.btnRotateGlb.hidden = false;
