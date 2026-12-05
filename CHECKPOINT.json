@@ -6,9 +6,10 @@
   "active_branch": "rebirth/m2-the-explorer",
   "repository_url": "https://github.com/nativesequence/mote",
   "latest_synchronized_commit": "758316851c659bf75567c43466dfdfaebaf2d2a4",
-  "verification_scope": "Last verified remote commit before writing this record. Resolve current remote branch head with git ls-remote origin refs/heads/rebirth/m2-the-explorer.",
+  "remote_sync_status": "local_commit_ready_pending_push_scope",
+  "verification_scope": "Remote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not attached to this VM's scoped GitHub push token (HTTP 403). Revision 009 and all LFS objects are cleanly committed and verified locally (Git LFS fsck OK; 115/115 SHA-256 OK).",
   "last_completed_task": "Completed full-character M2 static master Revision 009 (all anatomy, eyes, lilac hair, embroidered hood & cloak, goggles, pleated scarf, compass clasp, 4 translucent cosmic appendages, 3-layer cosmic belly, boots, backpack, rolled map, star lantern), 5-angle neutral turnaround, facial close-up, cinematic hero render, 1448 px comparisons, and verified preliminary GLB export",
-  "current_unfinished_task": "User artistic review and explicit approval of Static Master Revision 009 before advancing to Phase 4 (retopology/baking, rigging, animation, WebGPU integration)",
+  "current_unfinished_task": "Push local rebirth/m2-the-explorer commits + LFS objects after attaching nativesequence/mote to project resources, and obtain explicit user artistic approval of Static Master Revision 009 before advancing to Phase 4",
   "canonical_source_asset_version": "009",
   "required_asset_locations": [
     "references/original/M2-Rebirth-1448.png",
@@ -32,10 +33,11 @@
     "assets/mote/comparisons/009-cinematic-hero-comparison.png"
   ],
   "known_blockers": [
+    "Remote push to nativesequence/mote returned HTTP 403 because nativesequence/mote is not attached to this Antigravity project's scoped GitHub token",
     "Awaiting explicit user artistic approval of Revision 009 static master before advancing to Phase 4"
   ],
   "astra_exit_checkpoint": true,
   "static_master_checkpoint_reached": true,
   "user_approval_status": "pending",
-  "recommended_next_action": "Review Revision 009 renders and comparisons with the user; upon approval, proceed to Phase 4 with an economical engineering model (GPT-6.2 Sol High/Extra High in Codex or economical Gemini tier in Antigravity)"
+  "recommended_next_action": "Review Revision 009 renders and comparisons, attach nativesequence/mote for push synchronization, and upon approval proceed to Phase 4 with an economical engineering model (GPT-6.2 Sol High/Extra High in Codex or economical Gemini tier in Antigravity)"
 }

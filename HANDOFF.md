@@ -27,8 +27,9 @@ The locked visual authority is `references/original/M2-Rebirth-1448.png` (1448 Ã
 - **Repository URL**: `https://github.com/nativesequence/mote`
 - **Active Development Branch**: `rebirth/m2-the-explorer`
 - **Archival Branch**: `archive/pre-rebirth-d62af84`
-- **Last Verified Remote Commit Prior to This Handoff Record**: `758316851c659bf75567c43466dfdfaebaf2d2a4` (resolve latest synchronized branch tip via `git ls-remote origin refs/heads/rebirth/m2-the-explorer` and compare with `git rev-parse HEAD`).
-- **Working-Tree Status**: Clean after committing and pushing Revision `009`.
+- **Latest Verified Remote Commit (`origin/rebirth/m2-the-explorer`)**: `758316851c659bf75567c43466dfdfaebaf2d2a4`
+- **Local Unsynchronized Commit (`HEAD`)**: Preserved cleanly on local `rebirth/m2-the-explorer` with `Git LFS fsck OK` and 115/115 `sha256sum -c production/assets.sha256` verified. **Remote push returned HTTP 403** because `nativesequence/mote` is not yet attached to this Antigravity project's scoped GitHub token. Attach `nativesequence/mote` to project resources (or push from an environment with push access) and run `git push origin rebirth/m2-the-explorer` to synchronize.
+- **Working-Tree Status**: Clean locally (ahead of `origin/rebirth/m2-the-explorer`; not yet pushed).
 
 ### Clean-Machine Asset Recovery & Verification
 
