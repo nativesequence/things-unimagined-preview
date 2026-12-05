@@ -29,7 +29,7 @@ const fragmentShader = /* glsl */ `
     float rayV = exp(-abs(p.x) * 26.0) * exp(-abs(p.y) * 2.8);
     float rays = (rayH + rayV) * 0.55 * uFlare;
 
-    float angle = atan(p.y, p.x);
+    float angle = r > 1e-5 ? atan(p.y, p.x) : 0.0;
     float shimmer = 0.94 + 0.06 * sin(angle * 6.0 - uTime * 2.1);
 
     vec3 colCore = vec3(2.8, 2.15, 1.45);

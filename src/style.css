@@ -115,6 +115,10 @@ body {
 }
 
 .plaque-asset.is-glb {
+  color: #6b4823;
+}
+
+:root[data-theme='dark'] .plaque-asset.is-glb {
   color: #f4d6ad;
 }
 

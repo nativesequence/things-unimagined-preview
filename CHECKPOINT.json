@@ -1,20 +1,23 @@
 {
   "project": "Project MOTE — M2 The Explorer",
   "schema_version": 1,
-  "phase": 3,
-  "milestone": "Cinematic static master (010-robot & preserved 009 organic) — ready for user approval",
+  "phase": 4,
+  "milestone": "Phase 4 Complete — Rigged, Morph-Targeted, Real-Time WebGL2/WebGPU Living Explorer (Revision 010-robot)",
   "active_branch": "rebirth/m2-the-explorer",
   "repository_url": "https://github.com/nativesequence/mote",
   "latest_synchronized_commit": "758316851c659bf75567c43466dfdfaebaf2d2a4",
   "remote_sync_status": "local_commit_ready_pending_push_scope",
-  "verification_scope": "Remote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not attached to this VM's scoped GitHub push token (HTTP 403). Revisions 009 (organic) and 010-robot (robot variant) plus all LFS objects are cleanly committed and SHA-256 verified locally.",
-  "last_completed_task": "Built and visually verified Revision 010-robot (porcelain-ceramic, dark anodized bronze-gunmetal joints, champagne-gold trim, glowing cheek/ear/shin/boot-heel LEDs, articulated 4-digit mechanical hands, cosmic viewport bezel) preserving 100% of M2's design and quality while leaving organic Revision 009 untouched",
-  "current_unfinished_task": "Obtain explicit user confirmation on advancing Revision 010-robot (or preserved Revision 009 Organic) into Phase 4, and sync local commits after attaching nativesequence/mote to project resources",
-  "canonical_source_asset_version": "010-robot",
+  "verification_scope": "Remote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not attached to this VM's scoped GitHub push token (HTTP 403). Revisions 009 (organic), 010-robot (static master), and Phase 4 rigged/runtime deliverables plus all LFS objects are cleanly committed and SHA-256 verified locally.",
+  "last_completed_task": "Completed Phase 4 end-to-end on user-approved Revision 010-robot: 26-bone hierarchical mechanical skeleton (M2_Armature), 7 sculpted facial morph targets across Head/Lashes/Tooth/Tongue, 3 loopable glTF NLA animation clips (Idle_Explorer, Discovery_Wonder, Joy_Celebrate), 85% runtime triangle optimization (1,236,092 -> 182,350 polys, 13.6 MB runtime GLB) with baked ORM/emissive maps, Blender 4.3.2 clean reimport & Cycles proof renders, and live Three.js real-time showcase integration verified in headless Chrome across all 6 views + 4 live animation frames with 0 console errors.",
+  "current_unfinished_task": "Attach nativesequence/mote to project GitHub resources and push local commits on rebirth/m2-the-explorer; optional future Phase 5 embedding into Things Unimagined website.",
+  "canonical_source_asset_version": "010-robot-rigged",
   "preserved_organic_baseline_version": "009",
   "required_asset_locations": [
     "references/original/M2-Rebirth-1448.png",
     "references/variants/M2-Robot-Concept.png",
+    "assets/mote/source/M2-master-010-robot-rigged.blend",
+    "assets/mote/exports/M2-master-010-robot-runtime.glb",
+    "public/models/mote-m2.glb",
     "assets/mote/source/M2-master-010-robot.blend",
     "assets/mote/source/M2-master-010-robot-hero.blend",
     "assets/mote/exports/M2-master-010-robot-preliminary.glb",
@@ -23,12 +26,14 @@
     "assets/mote/exports/M2-master-009-preliminary.glb"
   ],
   "latest_render_locations": [
-    "assets/mote/renders/010-robot-front.png",
-    "assets/mote/renders/010-robot-threequarter.png",
-    "assets/mote/renders/010-robot-side.png",
-    "assets/mote/renders/010-robot-back.png",
-    "assets/mote/renders/010-robot-threequarterback.png",
-    "assets/mote/renders/010-robot-faceclose.png",
+    "assets/mote/renders/010-robot-expressions-sheet.png",
+    "assets/mote/renders/010-robot-rig-pose-test.png",
+    "assets/mote/renders/browser-010-robot-hero-sanctuary.png",
+    "assets/mote/renders/browser-010-robot-front-turnaround.png",
+    "assets/mote/renders/browser-010-robot-back-turnaround.png",
+    "assets/mote/renders/browser-010-robot-face-wonder.png",
+    "assets/mote/renders/browser-010-robot-gallery-delight.png",
+    "assets/mote/renders/browser-010-robot-sanctuary-wink.png",
     "assets/mote/renders/010-robot-cinematic-hero.png"
   ],
   "comparison_locations": [
@@ -37,11 +42,11 @@
     "assets/mote/comparisons/010-robot-vs-009-hero-comparison.png"
   ],
   "known_blockers": [
-    "Remote push to nativesequence/mote returned HTTP 403 because nativesequence/mote is not attached to this Antigravity project's scoped GitHub token",
-    "Awaiting explicit user approval of Revision 010-robot (or preserved Revision 009) before advancing to Phase 4"
+    "Remote push to nativesequence/mote returned HTTP 403 because nativesequence/mote is not attached to this Antigravity project's scoped GitHub token"
   ],
   "astra_exit_checkpoint": true,
   "static_master_checkpoint_reached": true,
-  "user_approval_status": "pending",
-  "recommended_next_action": "Review Revision 010-robot comparison artifact against both the robot target reference and Revision 009 Organic, confirm which variant to advance, and proceed to Phase 4"
+  "user_approval_status": "approved_010_robot",
+  "phase4_runtime_complete": true,
+  "recommended_next_action": "Attach nativesequence/mote to project resources and push rebirth/m2-the-explorer; optionally embed public/models/mote-m2.glb and the Three.js runtime into the Things Unimagined site when ready."
 }

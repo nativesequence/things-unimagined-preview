@@ -10,15 +10,15 @@ export const ENVIRONMENTS = {
     id: 'sanctuary',
     label: 'Sanctuary',
     caption: 'Enchanted twilight-violet observatory with warm golden bounce (M2 sheet hero lighting)',
-    topColor: '#120d1f',
-    midColor: '#241933',
-    floorColor: '#362334',
-    horizonGlow: '#61344d',
-    shadowOpacity: 0.62,
-    keyIntensity: 2.35,
-    fillIntensity: 1.25,
-    rimIntensity: 2.15,
-    exposure: 1.08,
+    topColor: '#100b1c',
+    midColor: '#1e152c',
+    floorColor: '#2c1d2e',
+    horizonGlow: '#4d2842',
+    shadowOpacity: 0.68,
+    keyIntensity: 1.45,
+    fillIntensity: 0.62,
+    rimIntensity: 1.35,
+    exposure: 0.86,
     darkMode: 1.0,
     uiTheme: 'dark',
   },
@@ -26,15 +26,15 @@ export const ENVIRONMENTS = {
     id: 'turnaround',
     label: 'Turnaround',
     caption: 'Neutral matte charcoal-plum sculpt studio (M2 turnaround inspection lighting)',
-    topColor: '#1f1a24',
-    midColor: '#2a2330',
-    floorColor: '#342b38',
-    horizonGlow: '#44374b',
-    shadowOpacity: 0.56,
-    keyIntensity: 2.45,
-    fillIntensity: 1.45,
-    rimIntensity: 1.75,
-    exposure: 1.06,
+    topColor: '#191620',
+    midColor: '#221d28',
+    floorColor: '#2b2430',
+    horizonGlow: '#372e40',
+    shadowOpacity: 0.60,
+    keyIntensity: 1.50,
+    fillIntensity: 0.72,
+    rimIntensity: 1.15,
+    exposure: 0.88,
     darkMode: 1.0,
     uiTheme: 'dark',
   },
@@ -42,15 +42,15 @@ export const ENVIRONMENTS = {
     id: 'gallery',
     label: 'Gallery',
     caption: 'Things Unimagined Bone limestone museum daylight vitrine',
-    topColor: '#d6cfc4',
-    midColor: '#e6dfd6',
-    floorColor: '#efe9e0',
-    horizonGlow: '#faf4ec',
-    shadowOpacity: 0.30,
-    keyIntensity: 2.25,
-    fillIntensity: 1.35,
-    rimIntensity: 1.35,
-    exposure: 1.0,
+    topColor: '#cdc5b9',
+    midColor: '#ddd6cc',
+    floorColor: '#e7e0d6',
+    horizonGlow: '#f2ece2',
+    shadowOpacity: 0.34,
+    keyIntensity: 1.35,
+    fillIntensity: 0.68,
+    rimIntensity: 0.90,
+    exposure: 0.82,
     darkMode: 0.0,
     uiTheme: 'light',
   },
@@ -139,6 +139,7 @@ export class SceneManager {
       antialias: true,
       alpha: false,
       powerPreference: 'high-performance',
+      preserveDrawingBuffer: Boolean(config.freeze),
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, config.profile.maxDpr));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
@@ -193,11 +194,11 @@ export class SceneManager {
 
   _buildStudioLights() {
     // Pixar-style 3-point warm-key / cool-lavender-fill / golden-amber-rim lighting
-    this.hemiLight = new THREE.HemisphereLight('#f6e8ff', '#5c3c36', 1.15);
+    this.hemiLight = new THREE.HemisphereLight('#f2e2ff', '#482e2a', 0.48);
     this.scene.add(this.hemiLight);
 
     // Warm front-right golden key (echoing the glowing orbital magic orb!)
-    this.keyLight = new THREE.DirectionalLight('#ffecd6', 2.35);
+    this.keyLight = new THREE.DirectionalLight('#ffecd6', 1.45);
     this.keyLight.position.set(2.6, 3.8, 3.6);
     this.scene.add(this.keyLight);
 
@@ -241,6 +242,15 @@ export class SceneManager {
       profile.bloomRadius,
       profile.bloomThreshold
     );
+    // NaN/Inf firewall on HalfFloat high-pass filter so a single extreme GGX texel can never poison the bloom pyramid
+    if (this.bloomPass.materialHighPassFilter?.fragmentShader) {
+      this.bloomPass.materialHighPassFilter.fragmentShader =
+        this.bloomPass.materialHighPassFilter.fragmentShader.replace(
+          'vec4 texel = texture2D( tDiffuse, vUv );',
+          'vec4 texel = texture2D( tDiffuse, vUv ); texel.r = (texel.r >= 0.0 && texel.r < 65000.0) ? min(texel.r, 12.0) : 0.0; texel.g = (texel.g >= 0.0 && texel.g < 65000.0) ? min(texel.g, 12.0) : 0.0; texel.b = (texel.b >= 0.0 && texel.b < 65000.0) ? min(texel.b, 12.0) : 0.0;'
+        );
+      this.bloomPass.materialHighPassFilter.needsUpdate = true;
+    }
     const outputPass = new OutputPass();
     outputPass.needsSwap = false;
     outputPass.material.depthTest = false;
@@ -269,8 +279,8 @@ export class SceneManager {
     this.renderer.toneMappingExposure = env.exposure;
 
     if (this.bloomPass) {
-      this.bloomPass.threshold = env.darkMode > 0.5 ? 0.94 : 1.15;
-      this.bloomPass.strength = env.darkMode > 0.5 ? this.config.profile.bloomStrength : 0.30;
+      this.bloomPass.threshold = env.darkMode > 0.5 ? this.config.profile.bloomThreshold : this.config.profile.bloomThreshold + 0.15;
+      this.bloomPass.strength = env.darkMode > 0.5 ? this.config.profile.bloomStrength : this.config.profile.bloomStrength * 0.78;
     }
 
     document.documentElement.dataset.theme = env.uiTheme;

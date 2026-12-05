@@ -1,31 +1,38 @@
 # Resume M2 — The Explorer
 
-Things Unimagined's M2 — The Explorer is a finite creature containing an apparently immeasurable universe: wide squishy peach-velvet mochi face, huge dark violet-amber liquid eyes, lilac side hair locks, oversized royal-violet embroidered hood with gold piping, antique brass cosmic explorer goggles, four translucent luminous cosmic appendages, pleated terracotta scarf with an 8-point golden compass clasp, split flared embroidered cloak with starry inner lining, recessed multi-layered spiral-galaxy torso, chunky buckled leather boots with fleece cuffs, stitched leather backpack with plum bedroll and rolled star-map scroll, and a glowing hanging golden star lantern.
+Things Unimagined's M2 — The Explorer is a finite creature containing an apparently immeasurable universe — approved by the user in its **Luxury Porcelain-Ceramic & Brushed-Gold Robot Edition (`010-robot`)** while keeping the **Organic Static Master (`009`)** 100% preserved untouched.
 
-The locked visual authority is `references/original/M2-Rebirth-1448.png` (1448 × 1086 lossless PNG, SHA-256 `63a82cb6e8ee6144431c0c691d4cb0ab5aa3f0933f140981c373cbd6a587e477`) and `references/original/M2-Rebirth.jpg` (1280 × 960 JPEG).
+The locked visual authorities are:
+- Original organic concept sheet: `references/original/M2-Rebirth-1448.png` (1448 × 1086 lossless PNG, SHA-256 `63a82cb6e8ee6144431c0c691d4cb0ab5aa3f0933f140981c373cbd6a587e477`)
+- Approved robot variant reference: `references/variants/M2-Robot-Concept.png`
 
-## Current Status — Static Master Checkpoint Reached (Awaiting User Approval)
+## Current Status — Phase 4 Complete (Living Real-Time Interactive Master Verified)
 
-- **Current Development Phase**: Phase 3 — Cinematic Static Master (Phases 0–3 complete; awaiting explicit user artistic approval before Phase 4 rigging/animation/WebGPU).
-- **Current Milestone**: Static Master Character (`009` Organic + `010-robot` Luxury Ceramic/Gold Robot Variant) ready for final user selection & approval before Phase 4.
-- **Static Master Checkpoint Status**: REACHED (awaiting explicit user selection between `010-robot` and `009` Organic before Phase 4).
-- **User Approval Status**: PENDING (do NOT start Phase 4 rigging, animation, behavior, or WebGPU integration until the user confirms which static master to advance).
-- **Latest Completed Task**: Built and visually audited full-character **Revision `010-robot`** (`--variant robot`, `production/m2/robot_parts.py`) matching `references/variants/M2-Robot-Concept.png` with zero quality loss while keeping organic Revision `009` 100% preserved. Generated 5-angle neutral turnaround, facial close-up, cinematic hero discovery pose, side-by-side comparison boards against both the user's robot concept and Revision `009`, editable `.blend` masters, and verified `M2-master-010-robot-preliminary.glb`.
-- **Exact Unfinished Task**: User selection/approval of `010-robot` (or `009` Organic). Upon approval, proceed to Phase 4 (retopology/baked runtime texture pass, skeletal rig, 7 facial shape keys, secondary cloth/appendage motion, and WebGPU/Three.js integration).
+- **Current Development Phase**: **Phase 4 — COMPLETE** (Phases 0–4 complete and independently verified across Blender 4.3.2 Cycles, glTF 2.0 reimport, and live Headless Chrome WebGL2 showcase).
+- **Approved Canonical Variant**: **Revision `010-robot`** (explicitly approved by the user; Organic Revision `009` remains 100% preserved untouched).
+- **Latest Completed Milestone**:
+  1. **26-Bone Mechanical Skeleton (`M2_Armature`)**: `Root`, `Pelvis`, `Spine`, `Head`, `Eye_L/R`, `Brow_L/R`, `Appendage_0..3`, `UpperArm_L/R`, `Forearm_L/R`, `Hand_L/R`, `Cloak_Skirt` (smooth vertex-gradient skin weights), `Lantern_Swing`, `Thigh_L/R`, `Shin_L/R`, `Boot_L/R`.
+  2. **7 Sculpted Facial Morph Targets**: `blink_L`, `blink_R`, `squint_L`, `squint_R`, `mouth_close`, `mouth_o`, `smile_wide` synchronized across `M2_Head_Sculpt`, `M2_Upper_Lash_L/R`, `M2_Upper_Tooth_Arc`, and `M2_Tongue` — driving all 7 canonical expressions (`Joy`, `Wonder`, `Surprise`, `Curiosity`, `Delight`, `Thinking`, `Wink`) with zero crease or lip poke-through.
+  3. **3 Loopable Embedded glTF NLA Animation Clips**: `Idle_Explorer`, `Discovery_Wonder` (iconic raised articulated robot left arm), and `Joy_Celebrate`.
+  4. **Real-Time Optimization & ORM/Emissive Baking**: 85% runtime polygon reduction (`1,236,092` → `182,350` polys / `104` meshes / `13.64 MB` runtime GLB) + glTF-native ORM & emissive gold embroidery maps (`assets/mote/textures/{hood,cloak}_embroidery_{orm,emissive}.png`).
+  5. **Real-Time Browser Showcase (`src/mote/M2GlbLoader.js`, `src/mote/M2Organism.js`, `src/engine/*`, `src/ui/MuseumControls.js`)**: Automatically mounts `public/models/mote-m2.glb` with studio physical PBR clearcoat porcelain, deep royal violet velvet sheen + metallic gold embroidery, skinned translucent golden-rimmed cosmic appendages with internal twinkling stardust, rotating parallax spiral-galaxy belly, FP16-safe additive cornea catchlights, reactive LED pulsing, live cursor binocular eye gaze, expressive eyebrows, smooth animation crossfading, and 3 curated studio lighting environments (`Sanctuary`, `Turnaround`, `Gallery`).
+  6. **End-to-End Automated Visual Verification**: `npm run build && npm run verify` passes with **0 console errors**, all **6 curated views** (`542 KB`–`975 KB` each) and **4 consecutive live animation frames** (`~690 KB` each, zero flicker/blank frames) visually audited clean.
 
 ## Authoritative Assets & Retrieval
 
-- **Revision `010-robot` Editable Native Masters**:
-  - Neutral Turnaround: `assets/mote/source/M2-master-010-robot.blend` (Git LFS, 231 editable meshes across 10 collections, all source textures packed)
-  - Cinematic Hero Pose: `assets/mote/source/M2-master-010-robot-hero.blend` (Git LFS, articulated raised robot left arm, wonder gaze, `09_Hero_Props` discovery orb)
-  - Preliminary Portable GLB: `assets/mote/exports/M2-master-010-robot-preliminary.glb` (Git LFS, 32.65 MB, verified Blender 4.3.2 reimport: 231 meshes, 39 materials, 663,437 verts, 1,236,092 polys, Z = 0.0004..1.9969 m)
-- **Preserved Revision `009` Organic Editable Native Masters**:
-  - Neutral Turnaround: `assets/mote/source/M2-master-009.blend` (Git LFS)
-  - Cinematic Hero Pose: `assets/mote/source/M2-master-009-hero.blend` (Git LFS)
-  - Preliminary Portable GLB: `assets/mote/exports/M2-master-009-preliminary.glb` (Git LFS, 27.19 MB, 106 meshes, 35 materials, 861,028 polys)
-- **Source Textures**: `assets/mote/textures/*.png` (generated deterministically by `production/m2/textures.py`).
-- **Modular Production Pipeline**: `production/m2/` (`textures.py`, `materials.py`, `anatomy.py`, `robot_parts.py`, `costume.py`, `studio.py`, `build_master.py`, `compare_sheets.py`, `verify_glb.py`, `checkpoint_m2.py`).
-- **Required External Assets**: None. All textures and references (including `references/variants/M2-Robot-Concept.png`) are stored in-repo and packed into the `.blend` masters.
+- **Phase 4 Rigged & Runtime-Optimized Masters (`010-robot`)**:
+  - Editable Rigged Blender Master: `assets/mote/source/M2-master-010-robot-rigged.blend` (Git LFS)
+  - Canonical Runtime GLB: `assets/mote/exports/M2-master-010-robot-runtime.glb` (Git LFS, `13.64 MB` / `14,303,764` bytes; verified Blender 4.3.2 clean reimport in `0.98s`: `104` meshes, `39` materials, `26` bones, `7` morph targets, `3` animation clips)
+  - Deployed Viewer Bundle Copy: `public/models/mote-m2.glb` (identical SHA-256 to `M2-master-010-robot-runtime.glb`)
+- **Static Master Sources (`010-robot` & Preserved `009` Organic)**:
+  - Robot Static Masters: `assets/mote/source/M2-master-010-robot.blend`, `assets/mote/source/M2-master-010-robot-hero.blend`, `assets/mote/exports/M2-master-010-robot-preliminary.glb`
+  - Organic Static Masters (100% preserved untouched): `assets/mote/source/M2-master-009.blend`, `assets/mote/source/M2-master-009-hero.blend`, `assets/mote/exports/M2-master-009-preliminary.glb`
+- **Production Scripts**:
+  - Static master pipeline: `production/m2/{textures,materials,anatomy,robot_parts,costume,studio,build_master,compare_sheets}.py`
+  - Phase 4 rigging/morphs/animations/runtime export: `production/m2/build_phase4_rig.py`
+  - Portability & rig verifier: `production/m2/verify_glb.py`
+  - Automated Chrome visual verifier: `scripts/verify-visual.mjs`
+  - Manifest & SHA-256 generator: `production/m2/checkpoint_m2.py`
 
 ### Repository & Synchronization
 
@@ -33,44 +40,28 @@ The locked visual authority is `references/original/M2-Rebirth-1448.png` (1448 �
 - **Active Development Branch**: `rebirth/m2-the-explorer`
 - **Archival Branch**: `archive/pre-rebirth-d62af84`
 - **Latest Verified Remote Commit (`origin/rebirth/m2-the-explorer`)**: `758316851c659bf75567c43466dfdfaebaf2d2a4`
-- **Local Unsynchronized Commits (`HEAD`)**: Preserved cleanly on local `rebirth/m2-the-explorer` with `Git LFS fsck OK` and 100% `sha256sum -c production/assets.sha256` verified. **Remote push returned HTTP 403** because `nativesequence/mote` is not yet attached to this Antigravity project's scoped GitHub token. Attach `nativesequence/mote` to project resources (or push from an environment with push access) and run `git push origin rebirth/m2-the-explorer` to synchronize.
-- **Working-Tree Status**: Clean locally (ahead of `origin/rebirth/m2-the-explorer`; not yet pushed).
+- **Local Commits (`HEAD`)**: Preserved cleanly on local `rebirth/m2-the-explorer` with `Git LFS fsck OK` and 100% `sha256sum -c production/assets.sha256` verified. **Remote push returned HTTP 403** because `nativesequence/mote` is not yet attached to this VM's scoped GitHub token. Attach `nativesequence/mote` to project resources (or push from a machine with push access) and run `git push origin rebirth/m2-the-explorer`.
 
-### Clean-Machine Asset Recovery & Verification
-
-```sh
-git clone --branch rebirth/m2-the-explorer https://github.com/nativesequence/mote.git
-cd mote
-git lfs install --local
-git lfs pull
-git lfs checkout
-git lfs fsck
-sha256sum -c production/assets.sha256
-```
-
-### Reproducible Rendering & Export Commands (Blender 4.3.2 + Pillow 13 + NumPy)
+### Reproducible Phase 4 Commands
 
 ```sh
-python3 production/m2/textures.py
-# Revision 010-robot (Robot Variant):
-blender -b -t 0 --python-exit-code 1 -P production/m2/build_master.py -- \
-  --revision 010 --variant robot --mode neutral --samples 40 --res 640 \
-  --cameras Cam_Front,Cam_ThreeQuarter,Cam_Side,Cam_Back,Cam_ThreeQuarterBack,Cam_FaceClose \
-  --save-blend --export-glb assets/mote/exports/M2-master-010-robot-preliminary.glb
-blender -b -t 0 --python-exit-code 1 -P production/m2/build_master.py -- \
-  --revision 010 --variant robot --mode hero_cinematic --samples 52 --res 720 \
-  --cameras Cam_Hero --save-blend
-python3 production/m2/compare_sheets.py 010-robot --robot-ref --baseline 009
+# Rebuild Phase 4 rigged master, runtime GLB, Cycles expression sheet & rig pose proof:
+blender -b -t 0 --python-exit-code 1 -P production/m2/build_phase4_rig.py -- \
+  --source assets/mote/source/M2-master-010-robot.blend \
+  --save-blend assets/mote/source/M2-master-010-robot-rigged.blend \
+  --export-glb assets/mote/exports/M2-master-010-robot-runtime.glb \
+  --deploy-glb public/models/mote-m2.glb
+
+# Verify GLB clean reimport, bones, morph targets & animation clips:
+blender -b -t 0 --python-exit-code 1 -P production/m2/verify_glb.py -- \
+  assets/mote/exports/M2-master-010-robot-runtime.glb
+
+# Build production Three.js showcase & run 6-view + 4-live-frame Chrome verification:
+npm run build && npm run verify
 ```
 
-## Latest Reference Comparisons
+## Preserved Visual Proofs
 
-- Robot 5-angle turnaround vs user target: `assets/mote/comparisons/010-robot-turnaround-comparison.png`
-- Robot vs Organic `009` cinematic hero: `assets/mote/comparisons/010-robot-vs-009-hero-comparison.png`
-- Robot vs Organic `009` face close-up: `assets/mote/comparisons/010-robot-vs-009-face-comparison.png`
-- Preserved Organic `009` vs locked 1448 px sheet: `assets/mote/comparisons/009-{turnaround,face,cinematic-hero}-comparison.png`
-
-## Recommended Next Action & Model Strategy
-
-- **Recommended Next Action**: Present Revision `010-robot` alongside Revision `009` Organic for explicit user confirmation of which static master to advance into Phase 4.
-- **Recommended Next Model & Environment**: Once approved, switch to a more economical engineering model (e.g., **GPT-6.2 Sol High/Extra High in Codex** or an economical Gemini tier in Antigravity) for Phase 4 retopology/baking, rigging, facial shape keys, and Three.js WebGPU/TSL runtime integration.
+- Cycles 7-Expression Proof Sheet: `assets/mote/renders/010-robot-expressions-sheet.png`
+- Cycles Articulated Rig Pose Test (`Discovery_Wonder`): `assets/mote/renders/010-robot-rig-pose-test.png`
+- Live Browser Showcase Proofs: `assets/mote/renders/browser-010-robot-{hero-sanctuary,front-turnaround,back-turnaround,face-wonder,gallery-delight,sanctuary-wink}.png`

@@ -49,7 +49,7 @@ const fragmentShader = /* glsl */ `
     float r = length(p);
     if (r > 1.0) discard;
 
-    float angle = atan(p.y, p.x);
+    float angle = r > 1e-5 ? atan(p.y, p.x) : 0.0;
     float spin = uTime * uSpinSpeed;
 
     // Dramatic warm golden-rose-violet spiral galaxy matching M2's glowing belly & floating magic orb!

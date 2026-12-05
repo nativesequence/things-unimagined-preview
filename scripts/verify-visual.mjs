@@ -199,42 +199,65 @@ async function run() {
     });
 
     await cdp.send('Page.navigate', { url: `${url}/?freeze=1&debug=1` });
-    await sleep(2200);
+    await sleep(1400);
+    await cdp.eval('window.__projectMote && window.__projectMote.readyPromise');
+    await sleep(500);
 
     const stats = await cdp.eval('window.__projectMote && window.__projectMote.getStats()');
     console.log('Render stats:', JSON.stringify(stats));
+    if (!stats || stats.asset?.mode !== 'glb') {
+      throw new Error('Expected rigged GLB to auto-load, got: ' + JSON.stringify(stats));
+    }
 
-    // 1. Hero 3/4 in Sanctuary lighting
-    await cdp.screenshot(path.join(outDir, '01-m2-hero-sanctuary.png'));
+    const staticShots = [];
+    const captureStatic = async (filename) => {
+      await cdp.eval('window.__projectMote.renderNow()');
+      await sleep(120);
+      const fPath = path.join(outDir, filename);
+      await cdp.screenshot(fPath);
+      const sz = fs.statSync(fPath).size;
+      staticShots.push({ filename, bytes: sz });
+      if (sz < 120000) {
+        throw new Error(`Blank/dark verification screenshot detected: ${filename} (${sz} bytes)`);
+      }
+    };
 
-    // 2. Front Turnaround view
-    await cdp.eval('window.__projectMote.snapCamera("front"); window.__projectMote.setEnvironment("turnaround");');
+    // 1. Hero 3/4 in Sanctuary lighting with Discovery_Wonder raised-arm pose!
+    await cdp.eval('window.__projectMote.setPose("Discovery_Wonder");');
     await sleep(450);
-    await cdp.screenshot(path.join(outDir, '02-m2-front-turnaround.png'));
+    await captureStatic('01-m2-hero-sanctuary.png');
+
+    // 2. Front Turnaround view (Idle pose)
+    await cdp.eval('window.__projectMote.setPose("Idle_Explorer"); window.__projectMote.snapCamera("front"); window.__projectMote.setEnvironment("turnaround");');
+    await sleep(450);
+    await captureStatic('02-m2-front-turnaround.png');
 
     // 3. Back Turnaround view (backpack, scrolls, lantern, tendrils)
     await cdp.eval('window.__projectMote.snapCamera("back");');
     await sleep(450);
-    await cdp.screenshot(path.join(outDir, '03-m2-back-turnaround.png'));
+    await captureStatic('03-m2-back-turnaround.png');
 
     // 4. Close-Up Face with Wonder expression
     await cdp.eval('window.__projectMote.snapCamera("closeup"); window.__projectMote.setEnvironment("sanctuary"); window.__projectMote.setExpression("wonder");');
     await sleep(500);
-    await cdp.screenshot(path.join(outDir, '04-m2-face-wonder.png'));
+    await captureStatic('04-m2-face-wonder.png');
 
     // 5. Delight expression in bright Gallery vitrine
     await cdp.eval('window.__projectMote.snapCamera("hero"); window.__projectMote.setEnvironment("gallery"); window.__projectMote.setExpression("delight");');
     await sleep(500);
-    await cdp.screenshot(path.join(outDir, '05-m2-gallery-delight.png'));
+    await captureStatic('05-m2-gallery-delight.png');
 
     // 6. Playful Wink expression in Sanctuary
     await cdp.eval('window.__projectMote.setEnvironment("sanctuary"); window.__projectMote.setExpression("wink");');
     await sleep(500);
-    await cdp.screenshot(path.join(outDir, '06-m2-sanctuary-wink.png'));
+    await captureStatic('06-m2-sanctuary-wink.png');
+    console.log('Static verification PNG sizes:', JSON.stringify(staticShots));
 
     // 7. Live (non-frozen) multi-frame stability check — guarantees zero frame blinking!
     await cdp.send('Page.navigate', { url: `${url}/` });
-    await sleep(1600);
+    await sleep(1400);
+    await cdp.eval('window.__projectMote && window.__projectMote.readyPromise');
+    await sleep(600);
     const liveSizes = [];
     for (let i = 1; i <= 4; i++) {
       const fPath = path.join(outDir, `07-live-frame-${i}.png`);

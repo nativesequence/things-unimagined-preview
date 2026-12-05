@@ -17,17 +17,17 @@ export function resolveRuntimeConfig() {
     high: {
       maxDpr: 2.0,
       bloom: true,
-      bloomStrength: 0.42,
-      bloomRadius: 0.56,
-      bloomThreshold: 0.96,
+      bloomStrength: 0.22,
+      bloomRadius: 0.40,
+      bloomThreshold: 1.45,
       shadowMapSize: 1024,
     },
     balanced: {
       maxDpr: 1.5,
       bloom: true,
-      bloomStrength: 0.36,
-      bloomRadius: 0.50,
-      bloomThreshold: 1.0,
+      bloomStrength: 0.18,
+      bloomRadius: 0.36,
+      bloomThreshold: 1.50,
       shadowMapSize: 512,
     },
     low: {

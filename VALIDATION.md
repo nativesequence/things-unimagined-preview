@@ -82,4 +82,24 @@ Created per explicit user request ("make her a robot? Preserve as much of her as
   - `assets/mote/comparisons/010-robot-vs-009-face-comparison.png` (Revision `009` Organic vs Revision `010-robot` Face Close-Up)
   - `assets/mote/comparisons/010-robot-vs-009-hero-comparison.png` (Revision `009` Organic vs Revision `010-robot` Cinematic Hero)
 
+## Phase 4 — Rigging, Facial Morphs, Runtime Optimization & Real-Time Browser Verification (2026-12-04, Gemini Antigravity)
+
+Following explicit user approval of **Revision `010-robot`** (keeping Revision `009` Organic 100% preserved untouched), executed Phase 4 end-to-end via `production/m2/build_phase4_rig.py` and the Three.js real-time viewer (`src/mote/`, `src/engine/`, `src/ui/`):
+
+- **Blender Rigging, Morphs & Runtime Export (`assets/mote/source/M2-master-010-robot-rigged.blend`, `assets/mote/exports/M2-master-010-robot-runtime.glb`, `public/models/mote-m2.glb`)**:
+  - **Optimization**: Reduced runtime geometry by **85.2%** (`1,236,092` → `182,350` polys / `104` meshes / `13.64 MB` GLB) while preserving silhouette fidelity and every robot seam, rivet, LED, and costume filigree detail. Synthesized glTF-native ORM & emissive gold embroidery textures (`assets/mote/textures/{hood,cloak}_embroidery_{orm,emissive}.png`).
+  - **26-Bone Armature (`M2_Armature`)**: Full articulated hierarchy (`Root`, `Pelvis`, `Spine`, `Head`, `Eye_L/R`, `Brow_L/R`, `Appendage_0..3`, `UpperArm_L/R`, `Forearm_L/R`, `Hand_L/R`, `Cloak_Skirt`, `Lantern_Swing`, `Thigh_L/R`, `Shin_L/R`, `Boot_L/R`) with smooth vertex-gradient cloak weights.
+  - **7 Sculpted Facial Morph Targets**: `blink_L`, `blink_R`, `squint_L`, `squint_R`, `mouth_close`, `mouth_o`, `smile_wide` synchronized across `M2_Head_Sculpt`, `M2_Upper_Lash_L/R` (with proud lash clearance), `M2_Upper_Tooth_Arc`, and `M2_Tongue`.
+  - **3 Embedded Loopable NLA Clips**: `Idle_Explorer`, `Discovery_Wonder`, `Joy_Celebrate`.
+  - **Blender 4.3.2 Clean Reimport Verification (`production/m2/verify_glb.py`)**: Clean reimport in `0.98 s`, `104` meshes, `39` materials, `26` bones, all `7` morph targets, all `3` animation clips, grounded bbox `Z = 0.0004..1.9969 m`.
+  - **Cycles Proof Audits**: Visually inspected `assets/mote/renders/010-robot-expressions-sheet.png` (caught & resolved wink lid fold and delight cheek crease by widening falloff to `max_r = 1.56`, adding proud lash clearance, and separating `blink` vs `squint` channels; re-rendered 100% clean across all 7 expressions) and `assets/mote/renders/010-robot-rig-pose-test.png` (clean raised articulated Discovery arm pose).
+- **Real-Time Browser Showcase Verification (`npm run build && npm run verify`)**:
+  - **Look-Dev & Graphics Audits Fixed**:
+    1. Resolved initial over-exposed bloom & noisy leather/scarf normal aliasing by calibrating `QualityTier.js` (`bloomThreshold: 1.45, bloomStrength: 0.22`), `StudioEnv.js`, `SceneManager.js`, and material `normalScale: 0.18`.
+    2. Upgraded `M2_Hood_Velvet` / `M2_Cloak_Velvet` to deep royal violet sheen matching Cycles and switched `M2_Eye_Cornea` to pure additive Fresnel catchlights for jet-black obsidian pupils.
+    3. Root-caused and eliminated intermittent `[0, 0, 0, 0]` blank frames in `UnrealBloomPass` on `03-m2-back-turnaround` and `06-m2-sanctuary-wink`: `atan(0, 0)` at billboard centers (`spiralGalaxy.js`, `solarCore.js`) + sub-`0.05` GGX clearcoat roughness overflowing IEEE-754 FP16 (`65504`) into `+Inf`/`NaN` across the HalfFloat bloom pyramid. Guarded `atan()`, enforced FP16-safe glass roughness `>= 0.085`, and added a portable GLSL finite-range firewall in `LuminosityHighPassShader`.
+    4. Made freeze-mode captures deterministic (dormant auto-blink + `renderNow()` rAF flush + light-mode `#asset-badge` contrast fix).
+  - **Final Automated Verification Pass**: Exit `0`, **0 console errors**, **6/6 static views** (`542 KB`–`975 KB`, strictly asserted `> 120 KB`) + **4/4 live consecutive animation frames** (`~690 KB` each) visually audited clean and preserved in `assets/mote/renders/browser-010-robot-*.png`.
+
+
 

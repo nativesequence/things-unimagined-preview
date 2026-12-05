@@ -15,6 +15,7 @@ export class MuseumControls {
     onSpinToggle,
     onEnvChange,
     onGlbFileSelected,
+    onCyclePose,
     onRotateGlb,
     onFxToggle,
     onSoundToggle,
@@ -37,6 +38,7 @@ export class MuseumControls {
 
     this.btnSpin = document.getElementById('btn-spin');
     this.btnLoadGlb = document.getElementById('btn-load-glb');
+    this.btnPose = document.getElementById('btn-pose');
     this.btnRotateGlb = document.getElementById('btn-rotate-glb');
     this.btnFx = document.getElementById('btn-fx');
     this.btnSound = document.getElementById('btn-sound');
@@ -79,6 +81,13 @@ export class MuseumControls {
       const file = e.target.files?.[0];
       if (file) onGlbFileSelected(file);
     });
+
+    if (this.btnPose) {
+      this.btnPose.addEventListener('click', () => {
+        const clip = onCyclePose?.();
+        if (clip) this.setPoseLabel(clip);
+      });
+    }
 
     this.btnRotateGlb.addEventListener('click', () => {
       onRotateGlb();
@@ -162,15 +171,27 @@ export class MuseumControls {
     }
   }
 
+  setPoseLabel(clipName) {
+    if (!this.btnPose) return;
+    const short = clipName === 'Discovery_Wonder' ? 'Discovery' : clipName === 'Joy_Celebrate' ? 'Celebrate' : 'Idle';
+    this.btnPose.textContent = `Pose: ${short}`;
+  }
+
   setAssetStatus(status) {
     if (status.mode === 'glb') {
-      this.assetBadge.textContent = `Sculpt Loaded · ${status.source}`;
+      const rigTag = status.bones > 0 ? ` · ${status.bones} Bones · ${status.morphs?.length || 0} Morphs` : '';
+      this.assetBadge.textContent = `${status.source}${rigTag}`;
       this.assetBadge.classList.add('is-glb');
       this.btnRotateGlb.hidden = false;
+      if (this.btnPose) {
+        this.btnPose.hidden = !(status.animations > 0);
+        if (status.activeClip) this.setPoseLabel(status.activeClip);
+      }
     } else {
       this.assetBadge.textContent = 'Stand-In Sculpt · Drop .glb to Preview Exact Sculpt';
       this.assetBadge.classList.remove('is-glb');
       this.btnRotateGlb.hidden = true;
+      if (this.btnPose) this.btnPose.hidden = true;
     }
   }
 

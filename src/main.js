@@ -35,7 +35,11 @@ function boot() {
   sceneMgr.scene.add(mote.root);
 
   function renderFrozenStep() {
+    mote.behavior.blinkTimer = 9.0;
+    mote.behavior.blinkPhase = -1;
+    mote.behavior.autoBlink = 0;
     for (let i = 0; i < 18; i++) {
+      mote.behavior.blinkTimer = 9.0;
       mote.update(0.12, 0.0, sceneMgr.camera);
     }
     sceneMgr.updateShadowForHeight(mote.rig.position.y);
@@ -76,6 +80,11 @@ function boot() {
         console.error('[Project MOTE M2] Failed to load dropped .glb:', err);
       }
     },
+    onCyclePose: () => {
+      const clip = mote.cyclePoseClip();
+      if (config.freeze) renderFrozenStep();
+      return clip;
+    },
     onRotateGlb: () => {
       mote.rotateGlbQuarterTurn();
       if (config.freeze) renderFrozenStep();
@@ -90,19 +99,27 @@ function boot() {
 
   controls.setAssetStatus(mote.getAssetStatus());
 
-  // Automatically mount canonical bundled collectible sculpt (`public/models/mote-m2.glb`) when present
-  mote.tryAutoLoadBundledGlb('./models/mote-m2.glb').then((asset) => {
+  // Automatically mount canonical bundled rigged robot master (`public/models/mote-m2.glb`) when present
+  const readyPromise = mote.tryAutoLoadBundledGlb('./models/mote-m2.glb').then((asset) => {
     if (asset) {
       controls.setAssetStatus(mote.getAssetStatus());
       if (config.freeze) renderFrozenStep();
     }
+    return mote.getAssetStatus();
   });
 
   // Programmatic handle for automated verification & future Things Unimagined embedding
   window.__projectMote = {
+    readyPromise,
     setExpression: (id) => {
       controls.setActiveExpression(id);
       mote.behavior.setExpression(id);
+      if (config.freeze) renderFrozenStep();
+    },
+    setPose: (clipName) => {
+      mote.manualPoseClip = clipName;
+      mote.setAnimationClip(clipName, 0.0);
+      controls.setPoseLabel(clipName);
       if (config.freeze) renderFrozenStep();
     },
     setEnvironment: (id) => {
@@ -122,10 +139,21 @@ function boot() {
       if (config.freeze) renderFrozenStep();
     },
     toggleChrome: () => controls.toggleChrome(),
+    renderNow: () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          if (config.freeze) {
+            sceneMgr.render();
+          }
+          requestAnimationFrame(() => resolve(true));
+        });
+      }),
     getStats: () => ({
       expression: mote.behavior.expressionId,
       env: sceneMgr.envId,
       tier: config.tier,
+      renderer: 'WebGL2 (ACES Filmic + HalfFloat Bloom)',
+      webgpuAvailable: Boolean(navigator.gpu),
       asset: mote.getAssetStatus(),
       calls: sceneMgr.sceneStats.calls,
       triangles: sceneMgr.sceneStats.triangles,
