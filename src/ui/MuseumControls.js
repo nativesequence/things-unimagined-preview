@@ -190,9 +190,10 @@ export class MuseumControls {
 
   setAssetStatus(status) {
     if (status.mode === 'glb') {
+      const faceTag = status.hasVisor ? ' · Live Visor' : ` · ${status.morphs?.length || 0} Morphs`;
       const rigTag =
         status.bones > 0
-          ? ` · ${status.bones} Bones · ${status.morphs?.length || 0} Morphs${status.animations ? ` · ${status.animations} Clips` : ''}`
+          ? ` · ${status.bones} Bones${faceTag}${status.animations ? ` · ${status.animations} Clips` : ''}`
           : '';
       this.assetBadge.textContent = `${status.source}${rigTag}`;
       this.assetBadge.classList.add('is-glb');

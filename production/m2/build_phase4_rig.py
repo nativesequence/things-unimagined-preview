@@ -338,7 +338,7 @@ def _optimize_geometry_for_runtime() -> None:
             except RuntimeError:
                 pass
         n_polys = len(ob.data.polygons)
-        if n_polys > 1400 and not ob.name.startswith("M2_Eye_"):
+        if n_polys > 1400 and not ob.name.startswith(("M2_Eye_", "M2_Visor_")) and ob.name != "M2_Head_Sculpt":
             ratio = 0.42 if ob.name in {"M2_Hood", "M2_Cosmic_Cloak", "M2_Scarf_PleatedShawl"} else 0.30
             dec = ob.modifiers.new("RuntimeDecimate", "DECIMATE")
             dec.decimate_type = "COLLAPSE"
@@ -353,6 +353,38 @@ def _optimize_geometry_for_runtime() -> None:
 def _prepare_gltf_compatible_materials() -> None:
     """Upgrade procedural Cycles-only materials into glTF-exportable Principled BSDF materials
     so BOTH raw glTF viewers and Three.js receive crisp transparency, emission, and color."""
+    # 0. M2_Visor_Glass & M2_Visor_Screen (Revision 011-visor)
+    m_vglass = bpy.data.materials.get("M2_Visor_Glass")
+    if m_vglass:
+        nt = m_vglass.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bs.inputs["Base Color"].default_value = (0.96, 0.97, 1.0, 1.0)
+        bs.inputs["Roughness"].default_value = 0.08
+        bs.inputs["IOR"].default_value = 1.48
+        bs.inputs["Coat Weight"].default_value = 1.0
+        bs.inputs["Coat Roughness"].default_value = 0.06
+        bs.inputs["Alpha"].default_value = 0.14
+        nt.links.new(bs.outputs["BSDF"], out.inputs["Surface"])
+        m_vglass.blend_method = "BLEND"
+
+    m_vscr = bpy.data.materials.get("M2_Visor_Screen")
+    if m_vscr:
+        v_img = bpy.data.images.get("visor_face_joy.png")
+        nt = m_vscr.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        if v_img:
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = v_img
+            nt.links.new(tex.outputs["Color"], bs.inputs["Base Color"])
+            nt.links.new(tex.outputs["Color"], bs.inputs["Emission Color"])
+        bs.inputs["Emission Strength"].default_value = 1.85
+        bs.inputs["Roughness"].default_value = 0.18
+        nt.links.new(bs.outputs["BSDF"], out.inputs["Surface"])
+
     # 1. M2_Eye_Cornea: crystal clear glossy glass dome (Principled BSDF with Transmission + low Alpha)
     m_cor = bpy.data.materials.get("M2_Eye_Cornea")
     if m_cor:
@@ -642,7 +674,7 @@ def build_armature_and_skin() -> bpy.types.Object:
         if any(
             name.startswith(p)
             for p in (
-                "M2_Head", "M2_Oral", "M2_Upper_Tooth", "M2_Tongue",
+                "M2_Head", "M2_Visor", "M2_Oral", "M2_Upper_Tooth", "M2_Tongue",
                 "M2_Upper_Lash", "M2_Lower_Rim", "M2_Lilac",
                 "M2_Robot_Forehead", "M2_Robot_Faceplate", "M2_Robot_Jaw",
                 "M2_Robot_Cheek", "M2_Robot_EarPod",
@@ -1036,7 +1068,7 @@ board.save({json.dumps(str(sheet_path))}, optimize=True)
     return sheet_path
 
 
-def render_rig_pose_validation(arm_ob: bpy.types.Object, samples: int = 28, res: int = 512) -> Path:
+def render_rig_pose_validation(arm_ob: bpy.types.Object, samples: int = 28, res: int = 512, tag_prefix: str = "010-robot") -> Path:
     """Render 4 exported NLA clips (Discovery_Wonder, Greeting_Wave, Inspect_Scan, Spin_Twirl) into a proof sheet."""
     import json
     import subprocess
@@ -1070,14 +1102,14 @@ def render_rig_pose_validation(arm_ob: bpy.types.Object, samples: int = 28, res:
         bpy.ops.render.render(write_still=True)
         tiles.append([label, str(out_p)])
         if clip_name == "Discovery_Wonder":
-            shutil.copy2(out_p, ROOT / "assets" / "mote" / "renders" / "010-robot-rig-pose-test.png")
+            shutil.copy2(out_p, ROOT / "assets" / "mote" / "renders" / f"{tag_prefix}-rig-pose-test.png")
 
     # Unmute all NLA tracks & return to frame 1 before glTF export
     for tr in nla_tracks:
         tr.mute = False
     scene.frame_set(1)
 
-    sheet_path = ROOT / "assets" / "mote" / "renders" / "010-robot-poses-sheet.png"
+    sheet_path = ROOT / "assets" / "mote" / "renders" / f"{tag_prefix}-poses-sheet.png"
     compose_py = f"""
 import json
 from PIL import Image, ImageDraw, ImageFont
@@ -1102,17 +1134,22 @@ board.save({json.dumps(str(sheet_path))}, optimize=True)
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
+    parser.add_argument("--variant", choices=["robot", "robot_visor"], default="robot")
     parser.add_argument("--skip-renders", action="store_true")
     parser.add_argument("--skip-expressions", action="store_true")
     parser.add_argument("--samples", type=int, default=24)
     args = parser.parse_args(argv)
 
-    # 1. Build clean Revision 010-robot scene in neutral rest pose
-    build_scene(mode="neutral", variant="robot")
+    is_visor = args.variant == "robot_visor"
+    tag_prefix = "011-visor" if is_visor else "010-robot"
+
+    # 1. Build clean scene in neutral rest pose
+    build_scene(mode="neutral", variant=args.variant, visor_expr="joy")
 
     head = bpy.data.objects["M2_Head_Sculpt"]
-    # 2. Author all 7 sculpted facial morph targets + synchronized lashes/teeth/tongue
-    build_facial_morph_targets(head)
+    # 2. Author sculpted facial morph targets only for sculpted-face robot (visor uses 60fps live GPU shader!)
+    if not is_visor:
+        build_facial_morph_targets(head)
 
     # 3. Optimize curve/subsurf density for real-time 60fps browser budget
     _optimize_geometry_for_runtime()
@@ -1124,21 +1161,21 @@ def main() -> None:
     build_animations(arm_ob)
 
     # 6. Save authoritative editable rigged Blender master (with full Cycles materials intact!)
-    rig_blend = ROOT / "assets" / "mote" / "source" / "M2-master-010-robot-rigged.blend"
+    rig_blend = ROOT / "assets" / "mote" / "source" / f"M2-master-{tag_prefix}-rigged.blend"
     rig_blend.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(rig_blend), compress=True)
     print(f"Saved authoritative rigged master: {rig_blend}")
 
-    # 7. Render Cycles 7-expression & 4-pose skeletal rig proof sheets before modifying materials for glTF
+    # 7. Render Cycles proof sheets before modifying materials for glTF
     if not args.skip_renders:
-        if not args.skip_expressions:
+        if not args.skip_expressions and not is_visor:
             render_expression_validation_sheet(arm_ob, samples=args.samples, res=384)
-        render_rig_pose_validation(arm_ob, samples=args.samples + 4, res=512)
+        render_rig_pose_validation(arm_ob, samples=args.samples + 4, res=512, tag_prefix=tag_prefix)
 
     # 8. Convert Cycles-only translucent/emission shaders into glTF-clean Principled BSDF & export runtime GLB!
     _prepare_gltf_compatible_materials()
 
-    runtime_glb = ROOT / "assets" / "mote" / "exports" / "M2-master-010-robot-runtime.glb"
+    runtime_glb = ROOT / "assets" / "mote" / "exports" / f"M2-master-{tag_prefix}-runtime.glb"
     runtime_glb.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     for ob in bpy.context.scene.objects:

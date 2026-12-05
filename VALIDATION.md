@@ -114,6 +114,25 @@ Following explicit user approval of **Revision `010-robot`** (keeping Revision `
   - Deployed self-contained `/things-unimagined-preview/mote/` chamber (`2.95 MB` GLB + self-hosted `./draco/` + auto-revealed `← THINGS UNIMAGINED` return pill) and added `MOTE` entry points in `#nav-pill` and `.contact-links` across all 7 HTML entry pages.
   - Verified both `/things-unimagined-preview/` and `/things-unimagined-preview/mote/` live in Headless Chrome (`0` console errors, `#nav-mote` href verified, `returnVisible: true`, `26` bones / `7` morphs / `6` clips loaded) and pushed cleanly to `origin/main` (`1b8ff45772bfa52d1ffc3b8b5343a3c00a12b0cd`).
 
+## Revision `011-visor` — Cosmic Optical Visor Helmet & 60 FPS GPU OLED Face Promotion (2026-12-05, Gemini Antigravity)
+
+Created per explicit user direction referencing `references/variants/M2-Robot-Visor-Concept.jpeg` to replace the sculpted robot face with a smooth warm cream-porcelain visor helmet housing a recessed curved midnight-indigo cosmic optical glass visor and expressive glowing peach-cream LEDs — eliminating uncanny valley while keeping 100% of MOTE's costume, cosmic anatomy, and Revisions `009` Organic & `010-robot` preserved untouched.
+
+- **Static Master & Iterative Self-Audit (`production/m2/{visor_head,visor_textures,build_master}.py`)**:
+  - Initial diagnostic render caught inverted helmet quad normals and dark porcelain shading (`M2_Robot_Ceramic_Face` required vertex color `FaceCol`, absent on the smooth visor helmet) plus a sharp specular key spot over the left eye; fixed quad winding + `bmesh.ops.recalc_face_normals()`, switched `M2_Head_Sculpt` to `M2_Robot_Ceramic_Body`, softened Cycles `M2_Visor_Glass` roughness (`0.068`), and polished the `Wonder` OLED expression to clean luminous ovals without center dots.
+  - Rendered and compared Cycles hero, 3/4, face close-up, side-by-side `011-visor-vs-010-robot-comparison.png`, and `011-visor-expressions-preview.png`; explicitly approved by the user for full promotion.
+- **Rigging, 6 NLA Clips & `2.20 MB` Draco+WebP Export (`production/m2/{build_phase4_rig,optimize_web_glb,verify_glb}.py`)**:
+  - Extended `build_phase4_rig.py --variant robot_visor` to protect `M2_Head_Sculpt` and `M2_Visor_*` from decimation, skin the visor assembly rigidly to `Head`, preserve glTF Principled BSDF visor materials, and bake all 6 loopable NLA clips (`Idle_Explorer`, `Discovery_Wonder`, `Greeting_Wave`, `Inspect_Scan`, `Spin_Twirl`, `Joy_Celebrate`).
+  - Cycles 4-pose proof sheet (`assets/mote/renders/011-visor-poses-sheet.png`) visually confirmed zero clipping, zero visor detachment, and seamless costume/appendage deformation across `Discovery_Wonder`, `Greeting_Wave`, `Inspect_Scan`, and `Spin_Twirl`.
+  - Compressed `M2-master-011-visor-runtime.glb` (`12.51 MB`) → `M2-master-011-visor-web.glb` / `public/models/mote-m2.glb` (**`2.20 MB`** / `2,305,356` B, **-82.4%** vs runtime, **-25.3%** vs `010-robot-web.glb`); clean Blender 4.3.2 reimport in `1.23 s` (`92` meshes, `31` materials including `M2_Visor_Screen`/`M2_Visor_Glass`/`M2_Visor_InnerRim`, `100,504` verts, `177,284` polys, `26` bones, `6` clips).
+- **60 FPS Procedural GPU Visor Shader & Real-Time Browser Audit (`src/mote/shaders/visorFace.js`, `src/mote/{M2GlbLoader,M2Organism}.js`)**:
+  - Authored `visorFace.js` (`onBeforeCompile` skinned `MeshStandardMaterial`) rendering resolution-independent SDF glowing peach-cream LED eyes, smile, digital blush, cursor-tracking gaze shift, natural blinking, animated internal cosmic stardust, and WebAudio resonance across all 7 moods (`Joy`, `Wonder`, `Surprise`, `Curiosity`, `Delight`, `Thinking`, `Wink`).
+  - First browser visual audit caught milky lavender IBL haze on `M2_Visor_Glass` (`opacity: 0.78`, `envMapIntensity: 1.25` with additive blending); calibrated `M2_Visor_Screen` to low-glare matte OLED (`roughness: 0.92`, `envMapIntensity: 0.04`), tuned `M2_Visor_Glass` to a sleek subtle curved highlight (`opacity: 0.22`, `envMapIntensity: 0.34`, `clearcoat: 0.62`, `roughness: 0.10`), and deepened the midnight-indigo cosmic backing in `visorFace.js`.
+  - Final `npm run build && npm run verify`: Exit `0`, **0 console errors**, `hasVisor: true`, `26` bones, `6` clips, `210` desktop draw calls (`-27` vs `010-robot`), **7/7 desktop + mobile (`390×844 @2x`) views** (`550 KB`–`932 KB`) + **4/4 live animation frames** (`674 KB`–`685 KB`) visually audited spotless (`assets/mote/renders/browser-011-visor-*.png`).
+- **Live Preview Deployment (`nativesequence/things-unimagined-preview`, commit `7a8877a`)**:
+  - Rebuilt and deployed Revision `011-visor` (`2.20 MB` GLB) into `/things-unimagined-preview/mote/`, verified both `/` (`MOTE` nav pill) and `/mote/?freeze=1&debug=1` (`hasVisor: true`, `bones: 26`, `animations: 6`, `returnVisible: true`, `0` console errors) in Headless Chrome, visually inspected `preview-mote-visor-chamber.png`, and pushed live to `origin/main` (`7a8877abe6c01eb06704a5fe7ee2cef1a466931f`). Production `things-unimagined` remains untouched.
+
+
 
 
 

@@ -212,6 +212,9 @@ async function run() {
     if ((stats.asset?.animations || 0) < 6) {
       throw new Error('Expected 6 embedded NLA clips, got: ' + JSON.stringify(stats.asset));
     }
+    if (!stats.asset?.hasVisor) {
+      throw new Error('Expected Revision 011-visor live OLED visor mesh, got: ' + JSON.stringify(stats.asset));
+    }
 
     const staticShots = [];
     const captureStatic = async (filename, minBytes = 120000) => {
@@ -295,7 +298,7 @@ async function run() {
       console.error('Console/runtime errors detected:', consoleErrors);
       process.exitCode = 1;
     } else {
-      console.log('Visual verification complete: 0 console errors, 6 M2 views + 4 live frames verified.');
+      console.log('Visual verification complete: 0 console errors, 7 M2 views + 4 live frames verified.');
     }
   } finally {
     if (cdp) cdp.close();

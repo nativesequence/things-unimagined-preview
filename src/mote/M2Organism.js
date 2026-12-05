@@ -38,15 +38,25 @@ const POSE_ORDER = [
   'Joy_Celebrate',
 ];
 
+const VISOR_PRESETS = {
+  joy:       { archL: 1.0, archR: 1.0, scaleL: [1.00, 1.00], scaleR: [1.00, 1.00], lidL: 0.0,  lidR: 0.0,  smile: 1.0, width: 1.00, o: 0.0, pens: 0.0 },
+  delight:   { archL: 1.0, archR: 1.0, scaleL: [1.08, 1.08], scaleR: [1.08, 1.08], lidL: 0.0,  lidR: 0.0,  smile: 1.0, width: 1.32, o: 0.0, pens: 0.0 },
+  wonder:    { archL: 0.0, archR: 0.0, scaleL: [1.04, 1.08], scaleR: [1.04, 1.08], lidL: 0.0,  lidR: 0.0,  smile: 0.0, width: 1.00, o: 1.0, pens: 0.0 },
+  surprise:  { archL: 0.0, archR: 0.0, scaleL: [0.98, 1.18], scaleR: [0.98, 1.18], lidL: 0.0,  lidR: 0.0,  smile: 0.0, width: 1.00, o: 1.0, pens: 0.0 },
+  curiosity: { archL: 0.0, archR: 0.0, scaleL: [1.10, 1.06], scaleR: [0.84, 0.84], lidL: 0.0,  lidR: 0.0,  smile: 1.0, width: 0.86, o: 0.0, pens: 0.0 },
+  thinking:  { archL: 0.0, archR: 0.0, scaleL: [1.02, 0.82], scaleR: [1.02, 0.82], lidL: 0.42, lidR: 0.24, smile: 0.0, width: 1.00, o: 0.0, pens: 1.0 },
+  wink:      { archL: 0.0, archR: 1.0, scaleL: [1.02, 1.04], scaleR: [1.04, 1.02], lidL: 0.0,  lidR: 0.0,  smile: 1.0, width: 1.12, o: 0.0, pens: 0.0 },
+};
+
 /**
- * M2Organism — Production Phase 4/5 controller for MOTE M2 — The Explorer (Revision 010-robot).
+ * M2Organism — Production controller for MOTE M2 — The Explorer (Revision 011-visor).
  *
- * Drives our rigged, morph-targeted, Meshopt/WebP compressed Blender GLB (`public/models/mote-m2.glb`):
- * - 7 canonical facial expressions + natural blinking via real sculpted glTF morph targets
- * - Live cursor gaze tracking on Eye_L / Eye_R bones and expressive Brow_L / Brow_R animation
+ * Drives our rigged, Draco/WebP compressed Blender GLB (`public/models/mote-m2.glb`):
+ * - 60 FPS real-time procedural GPU OLED visor face shader (7 expressions, cursor gaze shift, natural blinking, stardust)
+ * - Fallback support for legacy sculpted morph targets & Eye/Brow bones (Rev 010-robot)
  * - Smooth crossfade across 6 embedded skeletal NLA clips (Idle, Discovery, Wave, Scan, Twirl, Celebrate)
  * - Real-time damped spring-physics secondary motion on Cloak_Skirt, Lantern_Swing, and Appendage_0..3
- * - Audio-reactive cheek/amber/lantern LEDs & floating star-sphere resonance
+ * - Audio-reactive visor LEDs, amber leg rings, lantern glow & floating star-sphere resonance
  */
 export class M2Organism {
   constructor() {
@@ -192,9 +202,15 @@ export class M2Organism {
 
   getAssetStatus() {
     if (this.glbAsset && this.showGlb) {
+      const label = this.glbAsset.isAuthoredM2
+        ? this.glbAsset.hasVisor
+          ? 'M2 Rev 011-Visor Master'
+          : 'M2 Rev 010-Robot Rigged Master'
+        : this.glbAsset.sourceLabel;
       return {
         mode: 'glb',
-        source: this.glbAsset.isAuthoredM2 ? 'M2 Rev 010-Robot Rigged Master' : this.glbAsset.sourceLabel,
+        source: label,
+        hasVisor: Boolean(this.glbAsset.hasVisor),
         meshes: this.glbAsset.meshCount,
         triangles: this.glbAsset.triangleCount,
         bones: this.glbAsset.boneCount,
@@ -207,6 +223,7 @@ export class M2Organism {
     return {
       mode: 'stand-in',
       source: 'M2 Explorer Stand-In (drop mote-m2.glb to upgrade)',
+      hasVisor: false,
       meshes: this.standIn.hitTargets.length,
       triangles: 0,
       bones: 0,
@@ -215,6 +232,37 @@ export class M2Organism {
       clipNames: [],
       activeClip: null,
     };
+  }
+
+  _updateVisorFace(dt, time, pose, audioEnergy = 0) {
+    const vu = this.glbLoader.visorUniforms;
+    const exprId = this.behavior.expressionId;
+    const target = VISOR_PRESETS[exprId] || VISOR_PRESETS.joy;
+    const k = 1.0 - Math.exp(-Math.max(dt, 0.001) * 11.0);
+
+    vu.uVisorTime.value = time;
+    vu.uVisorLook.value.set(pose.lookX, pose.lookY);
+    vu.uVisorArch.value.x += (target.archL - vu.uVisorArch.value.x) * k;
+    vu.uVisorArch.value.y += (target.archR - vu.uVisorArch.value.y) * k;
+
+    // Natural smooth blink on open-oval moods (keep Joy/Delight happy arches crisp!)
+    const blinkL = target.archL > 0.5 ? 0.0 : THREE.MathUtils.clamp(pose.blinkL, 0, 1);
+    const blinkR = target.archR > 0.5 ? 0.0 : THREE.MathUtils.clamp(pose.blinkR, 0, 1);
+    vu.uVisorBlink.value.set(blinkL, blinkR);
+
+    vu.uVisorEyeScaleL.value.x += (target.scaleL[0] - vu.uVisorEyeScaleL.value.x) * k;
+    vu.uVisorEyeScaleL.value.y += (target.scaleL[1] - vu.uVisorEyeScaleL.value.y) * k;
+    vu.uVisorEyeScaleR.value.x += (target.scaleR[0] - vu.uVisorEyeScaleR.value.x) * k;
+    vu.uVisorEyeScaleR.value.y += (target.scaleR[1] - vu.uVisorEyeScaleR.value.y) * k;
+    vu.uVisorTopLid.value.x += (target.lidL - vu.uVisorTopLid.value.x) * k;
+    vu.uVisorTopLid.value.y += (target.lidR - vu.uVisorTopLid.value.y) * k;
+
+    vu.uVisorMouthSmile.value += (target.smile - vu.uVisorMouthSmile.value) * k;
+    vu.uVisorMouthWidth.value += (target.width - vu.uVisorMouthWidth.value) * k;
+    vu.uVisorMouthO.value += (target.o - vu.uVisorMouthO.value) * k;
+    vu.uVisorMouthPensive.value += (target.pens - vu.uVisorMouthPensive.value) * k;
+    vu.uVisorBlush.value = THREE.MathUtils.clamp(pose.blush, 0, 1);
+    vu.uVisorEnergy.value = THREE.MathUtils.clamp(pose.energy + audioEnergy * 0.65, 0, 1.4);
   }
 
   _applyGlbExpressionsAndRig(dt, time, pose, audioEnergy = 0) {
@@ -243,7 +291,12 @@ export class M2Organism {
       asset.mixer.update(this.behavior.calm ? dt * 0.22 : dt);
     }
 
-    // 2. Drive all 7 canonical facial morph targets smoothly across Head, Lashes, Tooth & Tongue!
+    // 2A. Drive 60 FPS GPU Cosmic Visor Face shader when 011-visor GLB is mounted!
+    if (asset.hasVisor) {
+      this._updateVisorFace(dt, time, pose, audioEnergy);
+    }
+
+    // 2B. Drive sculpted facial morph targets when 010-robot (or arbitrary morph GLB) is mounted!
     const exprId = this.behavior.expressionId;
     const isDelight = exprId === 'delight';
     const isWink = exprId === 'wink';

@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from production.m2.anatomy import HEAD_CENTER, build_body_and_cosmic_torso, build_head_and_face
+from production.m2.visor_head import build_visor_head_and_face
 from production.m2.costume import (
     build_backpack_scrolls_and_lantern,
     build_boots,
@@ -33,7 +34,8 @@ def _parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument("--revision", default="007")
-    p.add_argument("--variant", choices=["organic", "robot"], default="organic")
+    p.add_argument("--variant", choices=["organic", "robot", "robot_visor"], default="organic")
+    p.add_argument("--visor-expr", default="joy")
     p.add_argument("--mode", choices=["neutral", "hero_cinematic", "anatomy_only"], default="neutral")
     p.add_argument("--samples", type=int, default=48)
     p.add_argument("--res", type=int, default=640)
@@ -43,14 +45,15 @@ def _parse_args() -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def build_scene(mode: str = "neutral", variant: str = "organic") -> dict[str, object]:
+def build_scene(mode: str = "neutral", variant: str = "organic", visor_expr: str = "joy") -> dict[str, object]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
 
     mats = build_materials()
 
     is_hero = mode == "hero_cinematic"
-    is_robot = variant == "robot"
+    is_robot = variant in ("robot", "robot_visor")
+    is_visor = variant == "robot_visor"
     # Gaze target & gentle expressive head tilt
     if is_hero:
         # Natural Pixar wonder gaze (~16 deg up, ~18 deg viewer-right toward orb!) — keeps full dark soulful irises visible!
@@ -62,13 +65,20 @@ def build_scene(mode: str = "neutral", variant: str = "organic") -> dict[str, ob
         head_rot = (math.radians(2.0), 0.0, 0.0)
         closed_smile = 0.0
 
-    head_info = build_head_and_face(
-        mats,
-        gaze_target_world=gaze_target,
-        head_rot_euler=head_rot,
-        closed_smile_weight=closed_smile,
-        robot=is_robot,
-    )
+    if is_visor:
+        head_info = build_visor_head_and_face(
+            mats,
+            head_rot_euler=head_rot,
+            expression=visor_expr,
+        )
+    else:
+        head_info = build_head_and_face(
+            mats,
+            gaze_target_world=gaze_target,
+            head_rot_euler=head_rot,
+            closed_smile_weight=closed_smile,
+            robot=is_robot,
+        )
     body_info = build_body_and_cosmic_torso(mats, hero_pose=is_hero, robot=is_robot)
 
     if mode != "anatomy_only":
@@ -90,14 +100,14 @@ def build_scene(mode: str = "neutral", variant: str = "organic") -> dict[str, ob
 
 def main() -> None:
     args = _parse_args()
-    build_scene(mode=args.mode, variant=args.variant)
+    build_scene(mode=args.mode, variant=args.variant, visor_expr=args.visor_expr)
 
     scene = bpy.context.scene
     scene.cycles.samples = args.samples
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
 
-    var_suffix = "-robot" if args.variant == "robot" else ""
+    var_suffix = "-visor" if args.variant == "robot_visor" else ("-robot" if args.variant == "robot" else "")
 
     if args.save_blend:
         mode_suffix = "-hero" if args.mode == "hero_cinematic" else ""

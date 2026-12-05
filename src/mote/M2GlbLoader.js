@@ -2,15 +2,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { createVisorUniforms, injectVisorFaceShader } from './shaders/visorFace.js';
 
 /**
- * Production Phase 4 GLB Loader & Real-Time Shader Upgrader for MOTE M2 — The Explorer.
+ * Production Phase 4/5 GLB Loader & Real-Time Shader Upgrader for MOTE M2 — The Explorer.
  *
- * Specifically upgrades every authored semantic material from Blender Revision 010-robot
- * (`M2_Robot_Ceramic_*`, `M2_Cosmic_Appendage`, `M2_Robot_Galaxy_Core`, `M2_Galaxy_Veil`,
- * `M2_Torso_Membrane`, `M2_Eye_Cornea`, `M2_Robot_LED_*`, `M2_Hood_Velvet`, `M2_Cloak_Velvet`,
- * `M2_Lantern_*`) into studio-grade real-time physical PBR + skinned GPU shaders while
- * preserving full compatibility with arbitrary drag-and-drop GLBs.
+ * Specifically upgrades every authored semantic material from Blender Revisions 011-visor & 010-robot
+ * (`M2_Visor_Screen`, `M2_Visor_Glass`, `M2_Robot_Ceramic_*`, `M2_Cosmic_Appendage`,
+ * `M2_Robot_Galaxy_Core`, `M2_Galaxy_Veil`, `M2_Torso_Membrane`, `M2_Eye_Cornea`,
+ * `M2_Robot_LED_*`, `M2_Hood_Velvet`, `M2_Cloak_Velvet`, `M2_Lantern_*`) into studio-grade
+ * real-time physical PBR + skinned GPU shaders while preserving full compatibility with
+ * arbitrary drag-and-drop GLBs.
  */
 export class M2GlbLoader {
   constructor() {
@@ -27,6 +29,7 @@ export class M2GlbLoader {
       uM2Blush: { value: 0.82 },
       uM2FxEnabled: { value: 1.0 },
     };
+    this.visorUniforms = createVisorUniforms();
   }
 
   async tryLoadFromUrl(url) {
@@ -88,14 +91,18 @@ export class M2GlbLoader {
     let meshCount = 0;
     let triangleCount = 0;
     let isAuthoredM2 = false;
+    let hasVisor = false;
 
-    // First pass: detect whether this is our authored M2 master GLB
+    // First pass: detect whether this is our authored M2 master GLB & whether it uses the 011-visor head
     model.traverse((node) => {
       if (node.isMesh) {
         const mats = Array.isArray(node.material) ? node.material : [node.material];
         for (const m of mats) {
           if (m?.name && m.name.startsWith('M2_')) {
             isAuthoredM2 = true;
+          }
+          if (m?.name === 'M2_Visor_Screen') {
+            hasVisor = true;
           }
         }
       }
@@ -123,6 +130,7 @@ export class M2GlbLoader {
       const primaryMatName = (Array.isArray(node.material) ? node.material[0]?.name : node.material?.name) || '';
       const isTransparentShell =
         primaryMatName === 'M2_Eye_Cornea' ||
+        primaryMatName === 'M2_Visor_Glass' ||
         primaryMatName === 'M2_Torso_Membrane' ||
         primaryMatName === 'M2_Galaxy_Veil';
 
@@ -132,7 +140,11 @@ export class M2GlbLoader {
         hitTargets.push(node);
       }
 
-      if (primaryMatName === 'M2_Eye_Cornea' || primaryMatName === 'M2_Torso_Membrane') {
+      if (
+        primaryMatName === 'M2_Eye_Cornea' ||
+        primaryMatName === 'M2_Visor_Glass' ||
+        primaryMatName === 'M2_Torso_Membrane'
+      ) {
         node.renderOrder = 6;
       } else if (primaryMatName === 'M2_Galaxy_Veil') {
         node.renderOrder = 4;
@@ -153,7 +165,7 @@ export class M2GlbLoader {
       }
     });
 
-    // Embedded glTF AnimationClips mapped by name (Idle_Explorer, Discovery_Wonder, Joy_Celebrate)
+    // Embedded glTF AnimationClips mapped by name
     let mixer = null;
     const actions = {};
     const clipNames = [];
@@ -174,6 +186,7 @@ export class M2GlbLoader {
     return {
       sourceLabel,
       isAuthoredM2,
+      hasVisor,
       container,
       model,
       hitTargets,
@@ -215,8 +228,42 @@ export class M2GlbLoader {
     const name = mat.name || '';
     let outMat = mat;
 
+    // 0. Revision 011-visor Curved Cosmic OLED Screen + Crystal-Clear Optical Glass Dome!
+    if (name === 'M2_Visor_Screen') {
+      outMat = new THREE.MeshStandardMaterial({
+        name,
+        color: new THREE.Color('#060410'),
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 1.0,
+        roughness: 0.92,
+        metalness: 0.0,
+        envMapIntensity: 0.04,
+      });
+      injectVisorFaceShader(outMat, this.visorUniforms);
+    } else if (name === 'M2_Visor_Glass') {
+      outMat = new THREE.MeshPhysicalMaterial({
+        name,
+        color: new THREE.Color('#000000'),
+        roughness: 0.10,
+        metalness: 0.0,
+        clearcoat: 0.62,
+        clearcoatRoughness: 0.11,
+        ior: 1.38,
+        reflectivity: 0.52,
+        transparent: true,
+        opacity: 0.22,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        envMapIntensity: 0.34,
+      });
+    } else if (name === 'M2_Visor_InnerRim') {
+      outMat.color?.set('#12101a');
+      outMat.roughness = 0.26;
+      outMat.metalness = 0.72;
+      outMat.envMapIntensity = 0.85;
+    }
     // 1. Creamy Satin Porcelain Faceplate & Chassis (warm tactile clearcoat PBR, zero white wash!)
-    if (name === 'M2_Robot_Ceramic_Face' || name === 'M2_Robot_Ceramic_Body') {
+    else if (name === 'M2_Robot_Ceramic_Face' || name === 'M2_Robot_Ceramic_Body') {
       outMat = this._toPhysical(mat, {
         roughness: name === 'M2_Robot_Ceramic_Face' ? 0.28 : 0.30,
         metalness: 0.02,
@@ -568,5 +615,6 @@ export class M2GlbLoader {
 
   setFxEnabled(enabled) {
     this.liveUniforms.uM2FxEnabled.value = enabled ? 1.0 : 0.0;
+    this.visorUniforms.uVisorFxEnabled.value = enabled ? 1.0 : 0.0;
   }
 }
