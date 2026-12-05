@@ -15,12 +15,13 @@ import { createVisorUniforms, injectVisorFaceShader } from './shaders/visorFace.
  * arbitrary drag-and-drop GLBs.
  */
 export class M2GlbLoader {
-  constructor() {
+  constructor({ dracoPath = './draco/' } = {}) {
     this.loader = new GLTFLoader();
     this.loader.setMeshoptDecoder(MeshoptDecoder);
 
     const draco = new DRACOLoader();
-    draco.setDecoderPath('./draco/');
+    draco.setDecoderPath(dracoPath);
+    this.dracoLoader = draco;
     this.loader.setDRACOLoader(draco);
 
     this.liveUniforms = {
