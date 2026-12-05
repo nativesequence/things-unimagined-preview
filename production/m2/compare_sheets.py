@@ -110,9 +110,91 @@ def build_comparisons(revision: str) -> list[Path]:
     return outputs
 
 
+def build_robot_comparisons(revision: str, baseline: str = "009") -> list[Path]:
+    """Build direct side-by-side comparisons against the user-supplied Robot concept sheet and baseline Revision."""
+    robot_ref = Image.open(ROOT / "references" / "variants" / "M2-Robot-Concept.png").convert("RGB")
+    renders = ROOT / "assets" / "mote" / "renders"
+    out_dir = ROOT / "assets" / "mote" / "comparisons"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    font = ImageFont.load_default(size=18)
+    outputs: list[Path] = []
+
+    angles = [
+        ("front", "FRONT"),
+        ("threequarter", "3/4 FRONT"),
+        ("side", "SIDE"),
+        ("back", "BACK"),
+        ("threequarterback", "3/4 BACK"),
+    ]
+    avail = [(k, lbl, renders / f"{revision}-{k}.png") for k, lbl in angles if (renders / f"{revision}-{k}.png").is_file()]
+    if avail:
+        sample_img = Image.open(avail[0][2]).convert("RGB")
+        cw, ch = sample_img.size
+        pad = 12
+        header_h = 34
+        board_w = len(avail) * cw + (len(avail) + 1) * pad
+        # Top row: user's robot concept sheet scaled cleanly to board_w
+        ref_w, ref_h = robot_ref.size
+        scaled_ref_h = int(round(ref_h * (board_w - 2 * pad) / ref_w))
+        ref_banner = robot_ref.resize((board_w - 2 * pad, scaled_ref_h), Image.Resampling.LANCZOS)
+        board_h = scaled_ref_h + ch + 3 * pad + header_h * 2
+        board = Image.new("RGB", (board_w, board_h), "#17141c")
+        draw = ImageDraw.Draw(board)
+        board.paste(ref_banner, (pad, pad))
+        draw.text((pad + 6, pad + scaled_ref_h + 6), "USER-SUPPLIED ROBOT TARGET REFERENCE", font=font, fill="#e8e1d8")
+        y2 = pad * 2 + scaled_ref_h + header_h
+        for idx, (k, lbl, rpath) in enumerate(avail):
+            x = pad + idx * (cw + pad)
+            ren_tile = Image.open(rpath).convert("RGB").resize((cw, ch), Image.Resampling.LANCZOS)
+            board.paste(ren_tile, (x, y2))
+            draw.text((x + 6, y2 + ch + 6), f"3D BLENDER {revision.upper()}  {lbl}", font=font, fill="#f6c77a")
+        p_turn = out_dir / f"{revision}-turnaround-comparison.png"
+        board.save(p_turn, optimize=True)
+        outputs.append(p_turn)
+
+    # Face Close-Up: Baseline Organic vs Robot 3D
+    face_rob = renders / f"{revision}-faceclose.png"
+    face_org = renders / f"{baseline}-faceclose.png"
+    if face_rob.is_file() and face_org.is_file():
+        im_r = Image.open(face_rob).convert("RGB")
+        w, h = im_r.size
+        im_o = Image.open(face_org).convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
+        board = Image.new("RGB", (w * 2 + 24, h + 56), "#17141c")
+        board.paste(im_o, (8, 8))
+        board.paste(im_r, (16 + w, 8))
+        draw = ImageDraw.Draw(board)
+        draw.text((14, h + 20), f"REV {baseline} ORGANIC MASTER (FACE CLOSE-UP)", font=font, fill="#e8e1d8")
+        draw.text((w + 22, h + 20), f"REV {revision.upper()} (FACE CLOSE-UP)", font=font, fill="#f6c77a")
+        p_face = out_dir / f"{revision}-vs-{baseline}-face-comparison.png"
+        board.save(p_face, optimize=True)
+        outputs.append(p_face)
+
+    # Cinematic Hero: Baseline Organic vs Robot 3D
+    hero_rob = renders / f"{revision}-cinematic-hero.png"
+    hero_org = renders / f"{baseline}-cinematic-hero.png"
+    if hero_rob.is_file() and hero_org.is_file():
+        im_r = Image.open(hero_rob).convert("RGB")
+        w, h = im_r.size
+        im_o = Image.open(hero_org).convert("RGB").resize((w, h), Image.Resampling.LANCZOS)
+        board = Image.new("RGB", (w * 2 + 24, h + 56), "#17141c")
+        board.paste(im_o, (8, 8))
+        board.paste(im_r, (16 + w, 8))
+        draw = ImageDraw.Draw(board)
+        draw.text((14, h + 20), f"REV {baseline} ORGANIC CINEMATIC HERO", font=font, fill="#e8e1d8")
+        draw.text((w + 22, h + 20), f"REV {revision.upper()} CINEMATIC HERO", font=font, fill="#f6c77a")
+        p_hero = out_dir / f"{revision}-vs-{baseline}-hero-comparison.png"
+        board.save(p_hero, optimize=True)
+        outputs.append(p_hero)
+
+    return outputs
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("revision")
+    parser.add_argument("--robot-ref", action="store_true")
+    parser.add_argument("--baseline", default="009")
     args = parser.parse_args()
-    for p in build_comparisons(args.revision):
+    out_paths = build_robot_comparisons(args.revision, baseline=args.baseline) if args.robot_ref else build_comparisons(args.revision)
+    for p in out_paths:
         print(f"Saved comparison: {p.relative_to(ROOT)}")

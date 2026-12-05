@@ -33,6 +33,7 @@ def _parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument("--revision", default="007")
+    p.add_argument("--variant", choices=["organic", "robot"], default="organic")
     p.add_argument("--mode", choices=["neutral", "hero_cinematic", "anatomy_only"], default="neutral")
     p.add_argument("--samples", type=int, default=48)
     p.add_argument("--res", type=int, default=640)
@@ -42,13 +43,14 @@ def _parse_args() -> argparse.Namespace:
     return p.parse_args(argv)
 
 
-def build_scene(mode: str = "neutral") -> dict[str, object]:
+def build_scene(mode: str = "neutral", variant: str = "organic") -> dict[str, object]:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
 
     mats = build_materials()
 
     is_hero = mode == "hero_cinematic"
+    is_robot = variant == "robot"
     # Gaze target & gentle expressive head tilt
     if is_hero:
         # Natural Pixar wonder gaze (~16 deg up, ~18 deg viewer-right toward orb!) — keeps full dark soulful irises visible!
@@ -65,14 +67,15 @@ def build_scene(mode: str = "neutral") -> dict[str, object]:
         gaze_target_world=gaze_target,
         head_rot_euler=head_rot,
         closed_smile_weight=closed_smile,
+        robot=is_robot,
     )
-    body_info = build_body_and_cosmic_torso(mats, hero_pose=is_hero)
+    body_info = build_body_and_cosmic_torso(mats, hero_pose=is_hero, robot=is_robot)
 
     if mode != "anatomy_only":
         build_hood_and_goggles(mats, head_info["head_root"], head_info["head"])
         build_cosmic_appendages(mats, head_info["head_root"])
         build_scarf_clasp_and_cloak(mats)
-        build_boots(mats)
+        build_boots(mats, robot=is_robot)
         build_backpack_scrolls_and_lantern(mats)
         orb = build_hero_discovery_orb(mats)
         # Hide Hero Discovery Orb in neutral studio & turnaround renders!
@@ -87,16 +90,18 @@ def build_scene(mode: str = "neutral") -> dict[str, object]:
 
 def main() -> None:
     args = _parse_args()
-    build_scene(mode=args.mode)
+    build_scene(mode=args.mode, variant=args.variant)
 
     scene = bpy.context.scene
     scene.cycles.samples = args.samples
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
 
+    var_suffix = "-robot" if args.variant == "robot" else ""
+
     if args.save_blend:
-        suffix = "-hero" if args.mode == "hero_cinematic" else ""
-        blend_path = ROOT / "assets" / "mote" / "source" / f"M2-master-{args.revision}{suffix}.blend"
+        mode_suffix = "-hero" if args.mode == "hero_cinematic" else ""
+        blend_path = ROOT / "assets" / "mote" / "source" / f"M2-master-{args.revision}{var_suffix}{mode_suffix}.blend"
         blend_path.parent.mkdir(parents=True, exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
         print(f"Saved editable master: {blend_path}")
@@ -141,7 +146,7 @@ def main() -> None:
 
         tag = cname.replace("Cam_", "").lower()
         mode_tag = "cinematic-" if args.mode == "hero_cinematic" else ("anatomy-" if args.mode == "anatomy_only" else "")
-        out_path = out_dir / f"{args.revision}-{mode_tag}{tag}.png"
+        out_path = out_dir / f"{args.revision}{var_suffix}-{mode_tag}{tag}.png"
         scene.render.filepath = str(out_path)
         bpy.ops.render.render(write_still=True)
         print(f"Rendered: {out_path}")

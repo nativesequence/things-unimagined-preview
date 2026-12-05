@@ -2,42 +2,46 @@
   "project": "Project MOTE — M2 The Explorer",
   "schema_version": 1,
   "phase": 3,
-  "milestone": "Cinematic static master — ready for user artistic approval",
+  "milestone": "Cinematic static master (010-robot & preserved 009 organic) — ready for user approval",
   "active_branch": "rebirth/m2-the-explorer",
   "repository_url": "https://github.com/nativesequence/mote",
   "latest_synchronized_commit": "758316851c659bf75567c43466dfdfaebaf2d2a4",
   "remote_sync_status": "local_commit_ready_pending_push_scope",
-  "verification_scope": "Remote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not attached to this VM's scoped GitHub push token (HTTP 403). Revision 009 and all LFS objects are cleanly committed and verified locally (Git LFS fsck OK; 115/115 SHA-256 OK).",
-  "last_completed_task": "Completed full-character M2 static master Revision 009 (all anatomy, eyes, lilac hair, embroidered hood & cloak, goggles, pleated scarf, compass clasp, 4 translucent cosmic appendages, 3-layer cosmic belly, boots, backpack, rolled map, star lantern), 5-angle neutral turnaround, facial close-up, cinematic hero render, 1448 px comparisons, and verified preliminary GLB export",
-  "current_unfinished_task": "Push local rebirth/m2-the-explorer commits + LFS objects after attaching nativesequence/mote to project resources, and obtain explicit user artistic approval of Static Master Revision 009 before advancing to Phase 4",
-  "canonical_source_asset_version": "009",
+  "verification_scope": "Remote origin/rebirth/m2-the-explorer remains at 758316851c659bf75567c43466dfdfaebaf2d2a4 because nativesequence/mote is not attached to this VM's scoped GitHub push token (HTTP 403). Revisions 009 (organic) and 010-robot (robot variant) plus all LFS objects are cleanly committed and SHA-256 verified locally.",
+  "last_completed_task": "Built and visually verified Revision 010-robot (porcelain-ceramic, dark anodized bronze-gunmetal joints, champagne-gold trim, glowing cheek/ear/shin/boot-heel LEDs, articulated 4-digit mechanical hands, cosmic viewport bezel) preserving 100% of M2's design and quality while leaving organic Revision 009 untouched",
+  "current_unfinished_task": "Obtain explicit user confirmation on advancing Revision 010-robot (or preserved Revision 009 Organic) into Phase 4, and sync local commits after attaching nativesequence/mote to project resources",
+  "canonical_source_asset_version": "010-robot",
+  "preserved_organic_baseline_version": "009",
   "required_asset_locations": [
     "references/original/M2-Rebirth-1448.png",
-    "references/original/M2-Rebirth.jpg",
+    "references/variants/M2-Robot-Concept.png",
+    "assets/mote/source/M2-master-010-robot.blend",
+    "assets/mote/source/M2-master-010-robot-hero.blend",
+    "assets/mote/exports/M2-master-010-robot-preliminary.glb",
     "assets/mote/source/M2-master-009.blend",
     "assets/mote/source/M2-master-009-hero.blend",
     "assets/mote/exports/M2-master-009-preliminary.glb"
   ],
   "latest_render_locations": [
-    "assets/mote/renders/009-front.png",
-    "assets/mote/renders/009-threequarter.png",
-    "assets/mote/renders/009-side.png",
-    "assets/mote/renders/009-back.png",
-    "assets/mote/renders/009-threequarterback.png",
-    "assets/mote/renders/009-faceclose.png",
-    "assets/mote/renders/009-cinematic-hero.png"
+    "assets/mote/renders/010-robot-front.png",
+    "assets/mote/renders/010-robot-threequarter.png",
+    "assets/mote/renders/010-robot-side.png",
+    "assets/mote/renders/010-robot-back.png",
+    "assets/mote/renders/010-robot-threequarterback.png",
+    "assets/mote/renders/010-robot-faceclose.png",
+    "assets/mote/renders/010-robot-cinematic-hero.png"
   ],
   "comparison_locations": [
-    "assets/mote/comparisons/009-turnaround-comparison.png",
-    "assets/mote/comparisons/009-face-comparison.png",
-    "assets/mote/comparisons/009-cinematic-hero-comparison.png"
+    "assets/mote/comparisons/010-robot-turnaround-comparison.png",
+    "assets/mote/comparisons/010-robot-vs-009-face-comparison.png",
+    "assets/mote/comparisons/010-robot-vs-009-hero-comparison.png"
   ],
   "known_blockers": [
     "Remote push to nativesequence/mote returned HTTP 403 because nativesequence/mote is not attached to this Antigravity project's scoped GitHub token",
-    "Awaiting explicit user artistic approval of Revision 009 static master before advancing to Phase 4"
+    "Awaiting explicit user approval of Revision 010-robot (or preserved Revision 009) before advancing to Phase 4"
   ],
   "astra_exit_checkpoint": true,
   "static_master_checkpoint_reached": true,
   "user_approval_status": "pending",
-  "recommended_next_action": "Review Revision 009 renders and comparisons, attach nativesequence/mote for push synchronization, and upon approval proceed to Phase 4 with an economical engineering model (GPT-6.2 Sol High/Extra High in Codex or economical Gemini tier in Antigravity)"
+  "recommended_next_action": "Review Revision 010-robot comparison artifact against both the robot target reference and Revision 009 Organic, confirm which variant to advance, and proceed to Phase 4"
 }

@@ -615,9 +615,10 @@ def build_scarf_clasp_and_cloak(
     return {"scarf": scarf, "clasp_root": clasp_root, "cloak": cloak}
 
 
-def build_boots(mats: dict[str, bpy.types.Material]) -> list[bpy.types.Object]:
+def build_boots(mats: dict[str, bpy.types.Material], robot: bool = False) -> list[bpy.types.Object]:
     """Build chunky grounded brown leather explorer boots with wide treaded soles,
-    smooth bulbous stitched toe caps, ankle straps, golden buckles and plush cream fleece cuffs."""
+    smooth bulbous stitched toe caps, ankle straps, golden buckles and plush cream fleece cuffs
+    (or mechanical ceramic/gold collars & amber heel LEDs in robot mode)."""
     col = get_or_create_collection("07_Boots")
     boots: list[bpy.types.Object] = []
 
@@ -681,17 +682,22 @@ def build_boots(mats: dict[str, bpy.types.Material]) -> list[bpy.types.Object]:
             parent=b_root,
         )
 
-        # 4. Plush Cream-Ivory Fleece Ankle Cuff Collar (Z = 0.265..0.345)
-        cuff_pts = [
-            (
-                0.144 * sin(2 * pi * i / 32),
-                0.008 - 0.148 * cos(2 * pi * i / 32),
-                0.298 + 0.008 * sin(6 * pi * i / 32),
-            )
-            for i in range(32)
-        ]
-        cuff = make_curve_tube(f"M2_Boot_FleeceCuff_{lbl}", cuff_pts, mats["boot_fleece"], col, thickness=0.044, cyclic=True)
-        cuff.parent = b_root
+        # 4. Mechanical Ceramic/Gold Ankle Collar + Heel LED (robot) OR Plush Fleece Cuff (organic)
+        if robot:
+            from .robot_parts import build_robot_boot_hardware
+
+            build_robot_boot_hardware(lbl, side, b_root, mats, col)
+        else:
+            cuff_pts = [
+                (
+                    0.144 * sin(2 * pi * i / 32),
+                    0.008 - 0.148 * cos(2 * pi * i / 32),
+                    0.298 + 0.008 * sin(6 * pi * i / 32),
+                )
+                for i in range(32)
+            ]
+            cuff = make_curve_tube(f"M2_Boot_FleeceCuff_{lbl}", cuff_pts, mats["boot_fleece"], col, thickness=0.044, cyclic=True)
+            cuff.parent = b_root
         boots.append(b_root)
 
     return boots

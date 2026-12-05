@@ -246,8 +246,9 @@ def build_head_and_face(
     gaze_target_world: Vector,
     head_rot_euler: tuple[float, float, float] = (0.0, 0.0, 0.0),
     closed_smile_weight: float = 0.0,
+    robot: bool = False,
 ) -> dict[str, bpy.types.Object]:
-    """Build the complete continuous facial sculpt, eyes, lilac hair locks and velvet fuzz."""
+    """Build the complete continuous facial sculpt, eyes, lilac hair locks and velvet fuzz (or robot ceramic faceplate)."""
     col_anat = get_or_create_collection("01_Anatomy")
     col_eyes = get_or_create_collection("02_Eyes")
     col_hair = get_or_create_collection("03_Hair_and_Groom")
@@ -366,7 +367,8 @@ def build_head_and_face(
             bowl = make_loft("M2_Oral_Bowl", [border, back1, back2, back3], mats["mouth"], col_anat, subdiv=1, cap_start=False)
             bowl.parent = head_root
 
-    head = make_mesh("M2_Head_Sculpt", pts, faces, mats["skin_face"], col_anat, subdiv=2)
+    head_mat = mats["robot_ceramic_face"] if robot else mats["skin_face"]
+    head = make_mesh("M2_Head_Sculpt", pts, faces, head_mat, col_anat, subdiv=2)
     head.parent = head_root
     vg_mouth = head.vertex_groups.new(name="Mouth_Blend")
     for ring_v in mouth_loop_indices[:3]:
@@ -384,63 +386,87 @@ def build_head_and_face(
             sk_closed.data[vi].co = sk_basis.data[vi].co + delta
     sk_closed.value = closed_smile_weight
 
-    # Paint lush warm golden-peach complexion + rich coral-rose cheek blush + crisp soft freckles + delicate nostril dimples!
+    # Paint Complexion vertex colors: porcelain pearl-ivory (robot) or warm plush peach + blush/freckles (organic)
     vcol = head.data.color_attributes.new(name="Complexion", type="FLOAT_COLOR", domain="POINT")
-    rng_f = random.Random(42)
-    freckles: list[tuple[float, float, float, float]] = []
-    for side in (-1, 1):
-        for _ in range(18):
-            fx = side * rng_f.uniform(0.160, 0.345)
-            fz = -0.080 + rng_f.gauss(0.0, 0.024) + 0.028 * (abs(fx) - 0.22)
-            fr = rng_f.uniform(0.0075, 0.013)
-            fa = rng_f.uniform(0.45, 0.72)
-            freckles.append((fx, fz, fr, fa))
+    if robot:
+        for i, co in enumerate(pts):
+            x, y, z = co.x, co.y, co.z
+            front_fac = max(0.0, min(1.0, -y * 2.8))
+            # Creamy warm ivory-blush porcelain chassis tone (matching robot target!)
+            r_c, g_c, b_c = 0.80, 0.65, 0.57
+            # Soft warm peach LED bounce right around the cheek LED bars
+            led_glow = exp(-((abs(x) - 0.250) / 0.105) ** 2 - ((z + 0.092) / 0.052) ** 2) * front_fac
+            r_c += 0.08 * led_glow
+            g_c -= 0.05 * led_glow
+            b_c -= 0.09 * led_glow
+            # Delicate recessed shading right inside orbital perimeter so eyes read deeply set
+            orb_sh = exp(-((abs(x) - 0.175) / 0.145) ** 2 - ((z - 0.022) / 0.135) ** 2) * front_fac
+            r_c -= 0.045 * orb_sh
+            g_c -= 0.050 * orb_sh
+            b_c -= 0.045 * orb_sh
+            # Hairline center forehead seam ambient-occlusion accent (above brow bridge only!)
+            if front_fac > 0.3 and z > 0.16:
+                seam_f = exp(-(x / 0.0065) ** 2) * min(1.0, (z - 0.16) / 0.04)
+                r_c -= 0.12 * seam_f
+                g_c -= 0.11 * seam_f
+                b_c -= 0.10 * seam_f
+            vcol.data[i].color = (max(0.0, min(1.0, r_c)), max(0.0, min(1.0, g_c)), max(0.0, min(1.0, b_c)), 1.0)
+    else:
+        rng_f = random.Random(42)
+        freckles: list[tuple[float, float, float, float]] = []
+        for side in (-1, 1):
+            for _ in range(18):
+                fx = side * rng_f.uniform(0.160, 0.345)
+                fz = -0.080 + rng_f.gauss(0.0, 0.024) + 0.028 * (abs(fx) - 0.22)
+                fr = rng_f.uniform(0.0075, 0.013)
+                fa = rng_f.uniform(0.45, 0.72)
+                freckles.append((fx, fz, fr, fa))
 
-    for i, co in enumerate(pts):
-        x, y, z = co.x, co.y, co.z
-        front_fac = max(0.0, min(1.0, -y * 2.8))
-        # Rich warm peach-ivory complexion (linear!)
-        r_c, g_c, b_c = 0.78, 0.48, 0.34
+        for i, co in enumerate(pts):
+            x, y, z = co.x, co.y, co.z
+            front_fac = max(0.0, min(1.0, -y * 2.8))
+            # Rich warm peach-ivory complexion (linear!)
+            r_c, g_c, b_c = 0.78, 0.48, 0.34
 
-        # Juicy warm rose-coral blush across plump cheek pads (face.png!)
-        blush = exp(-((abs(x) - 0.245) / 0.125) ** 2 - ((z + 0.086) / 0.068) ** 2) * front_fac
-        r_c += 0.07 * blush
-        g_c -= 0.27 * blush
-        b_c -= 0.18 * blush
+            # Juicy warm rose-coral blush across plump cheek pads (face.png!)
+            blush = exp(-((abs(x) - 0.245) / 0.125) ** 2 - ((z + 0.086) / 0.068) ** 2) * front_fac
+            r_c += 0.07 * blush
+            g_c -= 0.27 * blush
+            b_c -= 0.18 * blush
 
-        # Warm rosy peach tint on button nose
-        nose_tint = exp(-(x / 0.065) ** 2 - ((z + 0.048) / 0.042) ** 2) * front_fac
-        r_c += 0.04 * nose_tint
-        g_c -= 0.15 * nose_tint
-        b_c -= 0.11 * nose_tint
+            # Warm rosy peach tint on button nose
+            nose_tint = exp(-(x / 0.065) ** 2 - ((z + 0.048) / 0.042) ** 2) * front_fac
+            r_c += 0.04 * nose_tint
+            g_c -= 0.15 * nose_tint
+            b_c -= 0.11 * nose_tint
 
-        # Two tiny soft rose-sepia nostril dots on nose tip (face.png!)
-        nostril_l = exp(-((x - 0.023) / 0.0095) ** 2 - ((z + 0.052) / 0.0072) ** 2) * front_fac
-        nostril_r = exp(-((x + 0.023) / 0.0095) ** 2 - ((z + 0.052) / 0.0072) ** 2) * front_fac
-        nost = min(1.0, nostril_l + nostril_r)
-        r_c = r_c * (1.0 - 0.52 * nost) + 0.34 * 0.52 * nost
-        g_c = g_c * (1.0 - 0.68 * nost) + 0.10 * 0.68 * nost
-        b_c = b_c * (1.0 - 0.68 * nost) + 0.07 * 0.68 * nost
+            # Two tiny soft rose-sepia nostril dots on nose tip (face.png!)
+            nostril_l = exp(-((x - 0.023) / 0.0095) ** 2 - ((z + 0.052) / 0.0072) ** 2) * front_fac
+            nostril_r = exp(-((x + 0.023) / 0.0095) ** 2 - ((z + 0.052) / 0.0072) ** 2) * front_fac
+            nost = min(1.0, nostril_l + nostril_r)
+            r_c = r_c * (1.0 - 0.52 * nost) + 0.34 * 0.52 * nost
+            g_c = g_c * (1.0 - 0.68 * nost) + 0.10 * 0.68 * nost
+            b_c = b_c * (1.0 - 0.68 * nost) + 0.07 * 0.68 * nost
 
-        # Soft warm peach orbital depth
-        orb_sh = exp(-((abs(x) - 0.175) / 0.15) ** 2 - ((z - 0.022) / 0.14) ** 2) * front_fac
-        r_c -= 0.04 * orb_sh
-        g_c -= 0.055 * orb_sh
-        b_c -= 0.035 * orb_sh
+            # Soft warm peach orbital depth
+            orb_sh = exp(-((abs(x) - 0.175) / 0.15) ** 2 - ((z - 0.022) / 0.14) ** 2) * front_fac
+            r_c -= 0.04 * orb_sh
+            g_c -= 0.055 * orb_sh
+            b_c -= 0.035 * orb_sh
 
-        # Soft diffused cinnamon-rose freckles embedded smoothly into the skin
-        if front_fac > 0.2 and -0.18 < z < 0.02:
-            f_sum = 0.0
-            for fx, fz, fr, fa in freckles:
-                d2 = ((x - fx) / fr) ** 2 + ((z - fz) / (fr * 0.85)) ** 2
-                if d2 < 9.0:
-                    f_sum += fa * exp(-d2)
-            f_sum = min(0.82, f_sum) * front_fac
-            r_c = r_c * (1.0 - f_sum) + 0.44 * f_sum
-            g_c = g_c * (1.0 - f_sum) + 0.13 * f_sum
-            b_c = b_c * (1.0 - f_sum) + 0.085 * f_sum
+            # Soft diffused cinnamon-rose freckles embedded smoothly into the skin
+            if front_fac > 0.2 and -0.18 < z < 0.02:
+                f_sum = 0.0
+                for fx, fz, fr, fa in freckles:
+                    d2 = ((x - fx) / fr) ** 2 + ((z - fz) / (fr * 0.85)) ** 2
+                    if d2 < 9.0:
+                        f_sum += fa * exp(-d2)
+                f_sum = min(0.82, f_sum) * front_fac
+                r_c = r_c * (1.0 - f_sum) + 0.44 * f_sum
+                g_c = g_c * (1.0 - f_sum) + 0.13 * f_sum
+                b_c = b_c * (1.0 - f_sum) + 0.085 * f_sum
 
-        vcol.data[i].color = (max(0.0, min(1.0, r_c)), max(0.0, min(1.0, g_c)), max(0.0, min(1.0, b_c)), 1.0)
+            vcol.data[i].color = (max(0.0, min(1.0, r_c)), max(0.0, min(1.0, g_c)), max(0.0, min(1.0, b_c)), 1.0)
 
     # --- 2. Cute Upper Tooth Bar & Rounded Coral Tongue (cleanly recessed behind lip!) ---
     if closed_smile_weight < 0.6:
@@ -515,7 +541,7 @@ def build_head_and_face(
         brow_ob = make_curve_tube(
             f"M2_Eyebrow_{'L' if side > 0 else 'R'}",
             brow_pts,
-            mats["brow"],
+            mats["robot_brow"] if robot else mats["brow"],
             col_anat,
             thickness=0.0175,
             radii=[0.35, 0.90, 1.0, 0.82, 0.30],
@@ -618,39 +644,65 @@ def build_head_and_face(
 
     for side in (-1, 1):
         side_lbl = "L" if side > 0 else "R"
-        locks = [
-            (
-                [
-                    (side * 0.37, -0.06, 0.21),
-                    (side * 0.475, -0.11, 0.05),
-                    (side * 0.485, -0.16, -0.11),
-                    (side * 0.435, -0.18, -0.22),
-                    (side * 0.335, -0.18, -0.275),
-                ],
-                0.040,
-                [0.75, 1.02, 0.96, 0.62, 0.08],
-            ),
-            (
-                [
-                    (side * 0.34, -0.12, 0.18),
-                    (side * 0.445, -0.17, 0.03),
-                    (side * 0.448, -0.20, -0.12),
-                    (side * 0.380, -0.21, -0.215),
-                ],
-                0.026,
-                [0.65, 0.92, 0.68, 0.06],
-            ),
-            (
-                [
-                    (side * 0.38, 0.02, 0.14),
-                    (side * 0.495, -0.03, -0.02),
-                    (side * 0.495, -0.09, -0.17),
-                    (side * 0.415, -0.13, -0.255),
-                ],
-                0.034,
-                [0.70, 0.98, 0.82, 0.10],
-            ),
-        ]
+        if robot:
+            # Frame the upper temple & tuck neatly behind the glowing circular ear-pod so ear-pods shine unobstructed!
+            locks = [
+                (
+                    [
+                        (side * 0.37, -0.06, 0.21),
+                        (side * 0.485, -0.08, 0.06),
+                        (side * 0.505, -0.05, -0.10),
+                        (side * 0.445, -0.08, -0.22),
+                        (side * 0.345, -0.12, -0.275),
+                    ],
+                    0.036,
+                    [0.72, 0.96, 0.88, 0.56, 0.08],
+                ),
+                (
+                    [
+                        (side * 0.38, 0.02, 0.14),
+                        (side * 0.500, -0.01, -0.02),
+                        (side * 0.498, -0.04, -0.17),
+                        (side * 0.415, -0.08, -0.255),
+                    ],
+                    0.032,
+                    [0.68, 0.94, 0.78, 0.10],
+                ),
+            ]
+        else:
+            locks = [
+                (
+                    [
+                        (side * 0.37, -0.06, 0.21),
+                        (side * 0.475, -0.11, 0.05),
+                        (side * 0.485, -0.16, -0.11),
+                        (side * 0.435, -0.18, -0.22),
+                        (side * 0.335, -0.18, -0.275),
+                    ],
+                    0.040,
+                    [0.75, 1.02, 0.96, 0.62, 0.08],
+                ),
+                (
+                    [
+                        (side * 0.34, -0.12, 0.18),
+                        (side * 0.445, -0.17, 0.03),
+                        (side * 0.448, -0.20, -0.12),
+                        (side * 0.380, -0.21, -0.215),
+                    ],
+                    0.026,
+                    [0.65, 0.92, 0.68, 0.06],
+                ),
+                (
+                    [
+                        (side * 0.38, 0.02, 0.14),
+                        (side * 0.495, -0.03, -0.02),
+                        (side * 0.495, -0.09, -0.17),
+                        (side * 0.415, -0.13, -0.255),
+                    ],
+                    0.034,
+                    [0.70, 0.98, 0.82, 0.10],
+                ),
+            ]
         for l_idx, (l_pts, l_th, l_rads) in enumerate(locks):
             ob_l = make_curve_tube(
                 f"M2_Lilac_Lock_{side_lbl}_{l_idx}",
@@ -662,53 +714,59 @@ def build_head_and_face(
             )
             ob_l.parent = head_root
 
-    # --- 6. Ultra-Fine Shadowless Silhouette Peach Fuzz (baby-smooth front cheeks, soft velvety edge!) ---
-    rng_g = random.Random(807)
-    deps = bpy.context.evaluated_depsgraph_get()
-    eval_head = head.evaluated_get(deps)
-    mesh_eval = eval_head.to_mesh()
-    mesh_eval.calc_loop_triangles()
-    tris = [t for t in mesh_eval.loop_triangles if t.center.y < 0.04 and t.area > 0]
-    cum_areas = list(accumulate(t.area for t in tris))
-    total_area = cum_areas[-1]
+    # --- 6. Robot Head Hardware OR Organic Silhouette Peach Fuzz ---
+    fuzz_ob: bpy.types.Object | None = None
+    if robot:
+        from .robot_parts import build_robot_head_hardware
 
-    f_coords: list[float] = []
-    f_widths: list[float] = []
-    for _ in range(22000):
-        tri = tris[bisect_left(cum_areas, rng_g.random() * total_area)]
-        vs = [mesh_eval.vertices[k] for k in tri.vertices]
-        u_r = sqrt(rng_g.random())
-        v_r = rng_g.random()
-        w0, w1, w2 = 1.0 - u_r, u_r * (1.0 - v_r), u_r * v_r
-        pt = vs[0].co * w0 + vs[1].co * w1 + vs[2].co * w2
-        nrm = (vs[0].normal * w0 + vs[1].normal * w1 + vs[2].normal * w2).normalized()
-        x, y, z = pt.x, pt.y, pt.z
-        # Keep eyes, nose, mouth, and front lower cheek apples creamy & baby-smooth!
-        if abs(x) < 0.25 and z < 0.06:
-            continue
-        if (abs(x) - EYE_X) ** 2 + (z - EYE_Z) ** 2 < 0.145 ** 2:
-            continue
-        flow = Vector((0.45 * (1.0 if x >= 0 else -1.0), 0.32, -0.15 if z < 0.08 else 0.25))
-        flow = (flow - nrm * flow.dot(nrm)).normalized()
-        length = rng_g.uniform(0.003, 0.008)
-        root_p = pt - nrm * 0.0003
-        mid_p = root_p + length * (0.30 * nrm + 0.45 * flow)
-        tip_p = root_p + length * (0.42 * nrm + 0.88 * flow)
-        f_coords.extend([root_p.x, root_p.y, root_p.z, mid_p.x, mid_p.y, mid_p.z, tip_p.x, tip_p.y, tip_p.z])
-        rad = rng_g.uniform(0.00010, 0.00022)
-        f_widths.extend((rad, rad * 0.65, 0.00002))
-    eval_head.to_mesh_clear()
+        build_robot_head_hardware(mats, head_root)
+    else:
+        rng_g = random.Random(807)
+        deps = bpy.context.evaluated_depsgraph_get()
+        eval_head = head.evaluated_get(deps)
+        mesh_eval = eval_head.to_mesh()
+        mesh_eval.calc_loop_triangles()
+        tris = [t for t in mesh_eval.loop_triangles if t.center.y < 0.04 and t.area > 0]
+        cum_areas = list(accumulate(t.area for t in tris))
+        total_area = cum_areas[-1]
 
-    curves_data = bpy.data.hair_curves.new("M2_Facial_Velvet_Fuzz")
-    curves_data.add_curves([3] * (len(f_widths) // 3))
-    curves_data.attributes["position"].data.foreach_set("vector", f_coords)
-    r_attr = curves_data.attributes.new("radius", "FLOAT", "POINT")
-    r_attr.data.foreach_set("value", f_widths)
-    fuzz_ob = bpy.data.objects.new("M2_Facial_Velvet_Fuzz", curves_data)
-    fuzz_ob.visible_shadow = False  # Feature-film trick: micro peach fuzz never casts dark speckles on skin!
-    col_hair.objects.link(fuzz_ob)
-    curves_data.materials.append(mats["peach_fuzz"])
-    fuzz_ob.parent = head_root
+        f_coords: list[float] = []
+        f_widths: list[float] = []
+        for _ in range(22000):
+            tri = tris[bisect_left(cum_areas, rng_g.random() * total_area)]
+            vs = [mesh_eval.vertices[k] for k in tri.vertices]
+            u_r = sqrt(rng_g.random())
+            v_r = rng_g.random()
+            w0, w1, w2 = 1.0 - u_r, u_r * (1.0 - v_r), u_r * v_r
+            pt = vs[0].co * w0 + vs[1].co * w1 + vs[2].co * w2
+            nrm = (vs[0].normal * w0 + vs[1].normal * w1 + vs[2].normal * w2).normalized()
+            x, y, z = pt.x, pt.y, pt.z
+            # Keep eyes, nose, mouth, and front lower cheek apples creamy & baby-smooth!
+            if abs(x) < 0.25 and z < 0.06:
+                continue
+            if (abs(x) - EYE_X) ** 2 + (z - EYE_Z) ** 2 < 0.145 ** 2:
+                continue
+            flow = Vector((0.45 * (1.0 if x >= 0 else -1.0), 0.32, -0.15 if z < 0.08 else 0.25))
+            flow = (flow - nrm * flow.dot(nrm)).normalized()
+            length = rng_g.uniform(0.003, 0.008)
+            root_p = pt - nrm * 0.0003
+            mid_p = root_p + length * (0.30 * nrm + 0.45 * flow)
+            tip_p = root_p + length * (0.42 * nrm + 0.88 * flow)
+            f_coords.extend([root_p.x, root_p.y, root_p.z, mid_p.x, mid_p.y, mid_p.z, tip_p.x, tip_p.y, tip_p.z])
+            rad = rng_g.uniform(0.00010, 0.00022)
+            f_widths.extend((rad, rad * 0.65, 0.00002))
+        eval_head.to_mesh_clear()
+
+        curves_data = bpy.data.hair_curves.new("M2_Facial_Velvet_Fuzz")
+        curves_data.add_curves([3] * (len(f_widths) // 3))
+        curves_data.attributes["position"].data.foreach_set("vector", f_coords)
+        r_attr = curves_data.attributes.new("radius", "FLOAT", "POINT")
+        r_attr.data.foreach_set("value", f_widths)
+        fuzz_ob = bpy.data.objects.new("M2_Facial_Velvet_Fuzz", curves_data)
+        fuzz_ob.visible_shadow = False  # Feature-film trick: micro peach fuzz never casts dark speckles on skin!
+        col_hair.objects.link(fuzz_ob)
+        curves_data.materials.append(mats["peach_fuzz"])
+        fuzz_ob.parent = head_root
 
     return {"head_root": head_root, "head": head, "fuzz": fuzz_ob}
 
@@ -799,8 +857,9 @@ def _build_hand_and_arm(
 def build_body_and_cosmic_torso(
     mats: dict[str, bpy.types.Material],
     hero_pose: bool = False,
+    robot: bool = False,
 ) -> dict[str, bpy.types.Object]:
-    """Build chunky toddler plush torso, thighs, 4-digit arms, AND full unobstructed multi-layer Cosmic Belly."""
+    """Build chunky toddler plush (or pearlescent ceramic robot) torso, legs, 4-digit arms, AND Cosmic Belly."""
     col_anat = get_or_create_collection("01_Anatomy")
     col_cos = get_or_create_collection("06_Cosmic_Appendages_and_Torso")
 
@@ -830,21 +889,24 @@ def build_body_and_cosmic_torso(
             ring.append(Vector((x, y, z)))
         rings.append(ring)
 
-    torso = make_loft("M2_Torso_Plush", rings, mats["body_plush"], col_anat, subdiv=2)
-    vc = torso.data.color_attributes.new(name="BodyTint", type="FLOAT_COLOR", domain="POINT")
-    for i, v in enumerate(torso.data.vertices):
-        x, y, z = v.co.x, v.co.y, v.co.z
-        d_belly = sqrt((x / 0.27) ** 2 + ((z - 0.70) / 0.26) ** 2)
-        if y < -0.06 and d_belly < 1.28:
-            t_b = max(0.0, 1.0 - d_belly / 1.28)
-            vc.data[i].color = (
-                0.76 * (1 - t_b) + 0.16 * t_b,
-                0.50 * (1 - t_b) + 0.06 * t_b,
-                0.36 * (1 - t_b) + 0.30 * t_b,
-                1.0,
-            )
-        else:
-            vc.data[i].color = (0.76, 0.50, 0.36, 1.0)
+    torso_mat = mats["robot_ceramic_body"] if robot else mats["body_plush"]
+    torso_name = "M2_Torso_Robot" if robot else "M2_Torso_Plush"
+    torso = make_loft(torso_name, rings, torso_mat, col_anat, subdiv=2)
+    if not robot:
+        vc = torso.data.color_attributes.new(name="BodyTint", type="FLOAT_COLOR", domain="POINT")
+        for i, v in enumerate(torso.data.vertices):
+            x, y, z = v.co.x, v.co.y, v.co.z
+            d_belly = sqrt((x / 0.27) ** 2 + ((z - 0.70) / 0.26) ** 2)
+            if y < -0.06 and d_belly < 1.28:
+                t_b = max(0.0, 1.0 - d_belly / 1.28)
+                vc.data[i].color = (
+                    0.76 * (1 - t_b) + 0.16 * t_b,
+                    0.50 * (1 - t_b) + 0.06 * t_b,
+                    0.36 * (1 - t_b) + 0.30 * t_b,
+                    1.0,
+                )
+            else:
+                vc.data[i].color = (0.76, 0.50, 0.36, 1.0)
 
     def _make_belly_dome(name: str, rx_d: float, rz_d: float, depth_y: float, y_base: float, rot_uv: float, mat: bpy.types.Material) -> bpy.types.Object:
         nu, nv = 40, 22
@@ -869,10 +931,11 @@ def build_body_and_cosmic_torso(
         return make_mesh(name, verts_g, faces_g, mat, col_cos, subdiv=1, uvs=uvs_g)
 
     # Full-width deep 3-layer cosmic spiral galaxy visible edge-to-edge inside the split cloak!
-    gal_core = _make_belly_dome("M2_Cosmic_Belly_Core", 0.242, 0.236, 0.088, -0.285, 0.0, mats["galaxy_core"])
-    gal_veil = _make_belly_dome("M2_Cosmic_Belly_ParallaxVeil", 0.234, 0.228, 0.082, -0.300, 0.42, mats["galaxy_veil"])
+    gal_core_mat = mats["robot_galaxy_core"] if robot else mats["galaxy_core"]
+    gal_core = _make_belly_dome("M2_Cosmic_Belly_Core", 0.232 if robot else 0.242, 0.226 if robot else 0.236, 0.088, -0.285, 0.0, gal_core_mat)
+    gal_veil = _make_belly_dome("M2_Cosmic_Belly_ParallaxVeil", 0.226 if robot else 0.234, 0.220 if robot else 0.228, 0.082, -0.300, 0.42, mats["galaxy_veil"])
     gal_veil.visible_shadow = False
-    gal_mem = _make_belly_dome("M2_Cosmic_Belly_Membrane", 0.244, 0.238, 0.084, -0.312, 0.0, mats["torso_membrane"])
+    gal_mem = _make_belly_dome("M2_Cosmic_Belly_Membrane", 0.234 if robot else 0.244, 0.228 if robot else 0.238, 0.084, -0.312, 0.0, mats["torso_membrane"])
     gal_mem.visible_shadow = False
 
     rng_st = random.Random(2026)
@@ -902,26 +965,39 @@ def build_body_and_cosmic_torso(
     belly_stars = make_mesh("M2_Cosmic_Belly_3D_Stars", st_verts, st_faces, mats["star_spark"], col_cos)
     belly_stars.visible_shadow = False
 
-    for side in (-1, 1):
-        lbl = "L" if side > 0 else "R"
-        leg_secs = [
-            (0.24, side * 0.175, -0.01, 0.125, 0.125),
-            (0.32, side * 0.175, -0.01, 0.138, 0.135),
-            (0.42, side * 0.172, -0.005, 0.152, 0.148),
-            (0.52, side * 0.165, 0.000, 0.158, 0.155),
-            (0.60, side * 0.150, 0.005, 0.145, 0.142),
-        ]
-        l_rings = [
-            [(cx + rx * cos(i * 2 * pi / 28), cy + ry * sin(i * 2 * pi / 28), z) for i in range(28)]
-            for z, cx, cy, rx, ry in leg_secs
-        ]
-        leg = make_loft(f"M2_Leg_Plush_{lbl}", l_rings, mats["body_plush"], col_anat, subdiv=2)
-        vc_l = leg.data.color_attributes.new(name="BodyTint", type="FLOAT_COLOR", domain="POINT")
-        for i in range(len(leg.data.vertices)):
-            vc_l.data[i].color = (0.76, 0.50, 0.36, 1.0)
+    if robot:
+        from .robot_parts import (
+            build_robot_arm_and_hand,
+            build_robot_leg,
+            build_robot_torso_bezel_and_seams,
+        )
 
-    arm_r = _build_hand_and_arm("M2_Arm_R", -1, mats["body_plush"], col_anat, raised_hero=False)
-    arm_l = _build_hand_and_arm("M2_Arm_L", 1, mats["body_plush"], col_anat, raised_hero=hero_pose)
+        build_robot_torso_bezel_and_seams(mats)
+        for side in (-1, 1):
+            build_robot_leg(side, mats)
+        arm_r = build_robot_arm_and_hand("M2_Robot_Arm_R", -1, mats, raised_hero=False)
+        arm_l = build_robot_arm_and_hand("M2_Robot_Arm_L", 1, mats, raised_hero=hero_pose)
+    else:
+        for side in (-1, 1):
+            lbl = "L" if side > 0 else "R"
+            leg_secs = [
+                (0.24, side * 0.175, -0.01, 0.125, 0.125),
+                (0.32, side * 0.175, -0.01, 0.138, 0.135),
+                (0.42, side * 0.172, -0.005, 0.152, 0.148),
+                (0.52, side * 0.165, 0.000, 0.158, 0.155),
+                (0.60, side * 0.150, 0.005, 0.145, 0.142),
+            ]
+            l_rings = [
+                [(cx + rx * cos(i * 2 * pi / 28), cy + ry * sin(i * 2 * pi / 28), z) for i in range(28)]
+                for z, cx, cy, rx, ry in leg_secs
+            ]
+            leg = make_loft(f"M2_Leg_Plush_{lbl}", l_rings, mats["body_plush"], col_anat, subdiv=2)
+            vc_l = leg.data.color_attributes.new(name="BodyTint", type="FLOAT_COLOR", domain="POINT")
+            for i in range(len(leg.data.vertices)):
+                vc_l.data[i].color = (0.76, 0.50, 0.36, 1.0)
+
+        arm_r = _build_hand_and_arm("M2_Arm_R", -1, mats["body_plush"], col_anat, raised_hero=False)
+        arm_l = _build_hand_and_arm("M2_Arm_L", 1, mats["body_plush"], col_anat, raised_hero=hero_pose)
 
     return {
         "torso": torso,

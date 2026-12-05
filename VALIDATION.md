@@ -67,3 +67,19 @@ Recovered `rebirth/m2-the-explorer` at `7583168`, pulled all 7 Git LFS objects, 
 | Cinematic presentation | 5 | 4.5 | Reference-matched hero discovery pose, warm golden orb key + twilight fill + lantern firelight; intentionally omits heavy atmospheric bokeh/bloom to preserve honest geometry inspection. |
 | **Total** | **100** | **91.0** | **Zero automatic rejection conditions triggered. Static Master Checkpoint reached; awaiting explicit user artistic approval.** |
 
+## Revision 010-robot — Luxury Porcelain-Ceramic & Brushed-Gold Robot Variant (2026-12-04, Gemini Antigravity)
+
+Created per explicit user request ("make her a robot? Preserve as much of her as you can... Like the attached picture. But absolutely do not lose any quality") referencing `references/variants/M2-Robot-Concept.png`, while **100% preserving organic Revision `009` untouched**.
+
+- **Architecture (`production/m2/robot_parts.py`, `--variant robot`)**:
+  - Preserves 100% of M2's wide mochi head, convergent liquid violet-amber eyes, joyful open smile + tongue + tooth, lilac forehead tuft & side locks, oversized embroidered violet hood, cosmic brass goggles, 4 translucent cosmic appendages, pleated terracotta scarf, 8-point golden compass clasp, split embroidered cloak with starry lining, recessed 3-layer spiral galaxy belly, chunky buckled leather boots, stitched backpack with plum bedroll & star-map scroll, and glowing hanging star lantern.
+  - Replaces organic skin/limbs/fleece with warm pearlescent satin-matte porcelain ceramic plates (`M2_Robot_Ceramic_Face`, `M2_Robot_Ceramic_Body`), dark anodized titanium-bronze mechanical joints (`M2_Robot_Joint_Dark`), brushed champagne-gold trims & rivets (`M2_Robot_Gold_Trim`), sculpted metallic-taupe brows (`M2_Robot_Brow`), proud glowing warm peach-amber cheek LED bars (`M2_Robot_LED_Cheek`), circular glowing gold/amber ear-pods tucked cleanly inside the hood, precision stepped metallic viewport bezel around a richer deep-violet cosmic belly (`M2_Robot_Galaxy_Core`), articulated ball-jointed robot arms with 4-digit mechanical ceramic fingers & dorsal palm medallions, articulated hip/knee joints with shin LED slits, sleek flush mechanical boot collars, and bright unbroken glowing amber heel & side LED bars.
+- **Iterative Self-Audit & Polish (`010-robot` preview → production)**:
+  - Diagnostic preview caught 7 micro-issues: cheek LED bar recessed behind thick gold bezel, upper faceplate seam crossing brows, slightly cool ceramic tone, upper cosmic bezel grazing cloak lapel, wide boot collar saucer, occluded heel LED bar centers, and bright AgX belly wash. All 7 were fixed and visually verified across all 5 turnaround angles, facial close-up, and cinematic hero discovery pose with zero clipping and zero quality loss.
+- **Portability Verification (`production/m2/verify_glb.py`)**: `assets/mote/exports/M2-master-010-robot-preliminary.glb` (32.65 MB) reimported cleanly into a blank Blender 4.3.2 scene in `3.16s` — `231` meshes, `39` materials, `663,437` vertices, `1,236,092` polygons, grounded bbox `Z = 0.0004..1.9969 m`.
+- **Direct Comparisons Generated**:
+  - `assets/mote/comparisons/010-robot-turnaround-comparison.png` (User Robot target vs 5-angle 3D Blender `010-robot`)
+  - `assets/mote/comparisons/010-robot-vs-009-face-comparison.png` (Revision `009` Organic vs Revision `010-robot` Face Close-Up)
+  - `assets/mote/comparisons/010-robot-vs-009-hero-comparison.png` (Revision `009` Organic vs Revision `010-robot` Cinematic Hero)
+
+

@@ -553,4 +553,135 @@ def build_materials() -> dict[str, bpy.types.Material]:
     bs.inputs["Emission Strength"].default_value = 3.2
     mats["hero_orb_ring"] = mat
 
+    # -----------------------------------------------------------------------
+    # 22. Luxury Ceramic & Brushed-Gold Robot Materials (Revision 010 Robot Variant)
+    # -----------------------------------------------------------------------
+    # Warm pearlescent satin-matte porcelain faceplate (creamy warm ivory-blush, WALL-E/EVE tactile warmth!)
+    mat, nt, bs = _new_mat("M2_Robot_Ceramic_Face")
+    mat.diffuse_color = (0.86, 0.74, 0.68, 1.0)
+    vcol_rf = nt.nodes.new("ShaderNodeVertexColor")
+    vcol_rf.layer_name = "Complexion"
+    nt.links.new(vcol_rf.outputs["Color"], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = 0.27
+    bs.inputs["Specular IOR Level"].default_value = 0.48
+    bs.inputs["Coat Weight"].default_value = 0.36
+    bs.inputs["Coat Roughness"].default_value = 0.11
+    bs.inputs["Subsurface Weight"].default_value = 0.055
+    bs.inputs["Subsurface Radius"].default_value = (0.88, 0.48, 0.32)
+    bs.inputs["Subsurface Scale"].default_value = 0.014
+    n_rf = nt.nodes.new("ShaderNodeTexNoise")
+    n_rf.inputs["Scale"].default_value = 650.0
+    n_rf.inputs["Detail"].default_value = 4.0
+    b_rf = nt.nodes.new("ShaderNodeBump")
+    b_rf.inputs["Strength"].default_value = 0.012
+    b_rf.inputs["Distance"].default_value = 0.0005
+    nt.links.new(n_rf.outputs["Fac"], b_rf.inputs["Height"])
+    nt.links.new(b_rf.outputs["Normal"], bs.inputs["Normal"])
+    mats["robot_ceramic_face"] = mat
+
+    # Matching warm pearlescent satin ceramic chassis for torso, arms, hands, legs & boot collar
+    mat, nt, bs = _new_mat("M2_Robot_Ceramic_Body")
+    mat.diffuse_color = (0.84, 0.72, 0.66, 1.0)
+    bs.inputs["Base Color"].default_value = (0.76, 0.61, 0.54, 1.0)
+    bs.inputs["Roughness"].default_value = 0.28
+    bs.inputs["Specular IOR Level"].default_value = 0.48
+    bs.inputs["Coat Weight"].default_value = 0.34
+    bs.inputs["Coat Roughness"].default_value = 0.12
+    bs.inputs["Subsurface Weight"].default_value = 0.04
+    bs.inputs["Subsurface Scale"].default_value = 0.012
+    n_rb = nt.nodes.new("ShaderNodeTexNoise")
+    n_rb.inputs["Scale"].default_value = 550.0
+    n_rb.inputs["Detail"].default_value = 4.0
+    b_rb = nt.nodes.new("ShaderNodeBump")
+    b_rb.inputs["Strength"].default_value = 0.014
+    b_rb.inputs["Distance"].default_value = 0.0006
+    nt.links.new(n_rb.outputs["Fac"], b_rb.inputs["Height"])
+    nt.links.new(b_rb.outputs["Normal"], bs.inputs["Normal"])
+    mats["robot_ceramic_body"] = mat
+
+    # Subtle secondary champagne-taupe ceramic accent plates (pelvis/palm/ear-hub)
+    mat, nt, bs = _new_mat("M2_Robot_Ceramic_Accent")
+    bs.inputs["Base Color"].default_value = (0.56, 0.44, 0.39, 1.0)
+    bs.inputs["Metallic"].default_value = 0.24
+    bs.inputs["Roughness"].default_value = 0.28
+    bs.inputs["Coat Weight"].default_value = 0.30
+    mats["robot_ceramic_accent"] = mat
+
+    # Dark anodized satin bronze-gunmetal mechanical joints & panel groove interiors
+    mat, nt, bs = _new_mat("M2_Robot_Joint_Dark")
+    bs.inputs["Base Color"].default_value = (0.11, 0.090, 0.096, 1.0)
+    bs.inputs["Metallic"].default_value = 0.88
+    bs.inputs["Roughness"].default_value = 0.30
+    bs.inputs["Coat Weight"].default_value = 0.14
+    n_rj = nt.nodes.new("ShaderNodeTexNoise")
+    n_rj.inputs["Scale"].default_value = 260.0
+    n_rj.inputs["Detail"].default_value = 5.0
+    b_rj = nt.nodes.new("ShaderNodeBump")
+    b_rj.inputs["Strength"].default_value = 0.045
+    b_rj.inputs["Distance"].default_value = 0.0008
+    nt.links.new(n_rj.outputs["Fac"], b_rj.inputs["Height"])
+    nt.links.new(b_rj.outputs["Normal"], bs.inputs["Normal"])
+    mats["robot_joint_dark"] = mat
+
+    # Brushed champagne-gold trim rings, cosmic bezel, ear-pod bezels & joint collars
+    mat, nt, bs = _new_mat("M2_Robot_Gold_Trim")
+    bs.inputs["Base Color"].default_value = (0.86, 0.58, 0.24, 1.0)
+    bs.inputs["Metallic"].default_value = 0.94
+    bs.inputs["Roughness"].default_value = 0.21
+    bs.inputs["Coat Weight"].default_value = 0.24
+    n_rg = nt.nodes.new("ShaderNodeTexNoise")
+    n_rg.inputs["Scale"].default_value = 220.0
+    n_rg.inputs["Detail"].default_value = 4.0
+    b_rg = nt.nodes.new("ShaderNodeBump")
+    b_rg.inputs["Strength"].default_value = 0.04
+    b_rg.inputs["Distance"].default_value = 0.0006
+    nt.links.new(n_rg.outputs["Fac"], b_rg.inputs["Height"])
+    nt.links.new(b_rg.outputs["Normal"], bs.inputs["Normal"])
+    mats["robot_gold_trim"] = mat
+
+    # Sleek satin sculpted metallic-taupe eyebrows harmonizing with porcelain faceplate
+    mat, nt, bs = _new_mat("M2_Robot_Brow")
+    bs.inputs["Base Color"].default_value = (0.30, 0.19, 0.17, 1.0)
+    bs.inputs["Metallic"].default_value = 0.38
+    bs.inputs["Roughness"].default_value = 0.26
+    bs.inputs["Coat Weight"].default_value = 0.38
+    mats["robot_brow"] = mat
+
+    # Warm glowing peach-coral-amber LED cheek bars (luminous & heartwarming!)
+    mat, nt, bs = _new_mat("M2_Robot_LED_Cheek")
+    bs.inputs["Base Color"].default_value = (1.0, 0.68, 0.36, 1.0)
+    bs.inputs["Emission Color"].default_value = (1.0, 0.52, 0.18, 1.0)
+    bs.inputs["Emission Strength"].default_value = 5.5
+    bs.inputs["Roughness"].default_value = 0.08
+    bs.inputs["Coat Weight"].default_value = 0.70
+    mats["robot_led_cheek"] = mat
+
+    # Crisp golden-amber indicator LED rings (ear pods, shin/hip/wrist seams, boot heels)
+    mat, nt, bs = _new_mat("M2_Robot_LED_Amber")
+    bs.inputs["Base Color"].default_value = (1.0, 0.76, 0.32, 1.0)
+    bs.inputs["Emission Color"].default_value = (1.0, 0.58, 0.14, 1.0)
+    bs.inputs["Emission Strength"].default_value = 6.2
+    bs.inputs["Roughness"].default_value = 0.08
+    bs.inputs["Coat Weight"].default_value = 0.60
+    mats["robot_led_amber"] = mat
+
+    # Rich jewel-contrast deep-violet cosmic belly core for robot viewport (zero washed AgX highlights!)
+    mat, nt, bs = _new_mat("M2_Robot_Galaxy_Core")
+    t_rgal = nt.nodes.new("ShaderNodeTexImage")
+    t_rgal.image = _load_image("galaxy_torso.png", "sRGB")
+    gam = nt.nodes.new("ShaderNodeGamma")
+    gam.inputs["Gamma"].default_value = 1.38
+    hsv = nt.nodes.new("ShaderNodeHueSaturation")
+    hsv.inputs["Saturation"].default_value = 1.24
+    hsv.inputs["Value"].default_value = 0.92
+    nt.links.new(t_rgal.outputs["Color"], gam.inputs["Color"])
+    nt.links.new(gam.outputs["Color"], hsv.inputs["Color"])
+    nt.links.new(hsv.outputs["Color"], bs.inputs["Base Color"])
+    nt.links.new(hsv.outputs["Color"], bs.inputs["Emission Color"])
+    bs.inputs["Emission Strength"].default_value = 1.55
+    bs.inputs["Roughness"].default_value = 0.50
+    bs.inputs["Specular IOR Level"].default_value = 0.02
+    mats["robot_galaxy_core"] = mat
+
     return mats
+
