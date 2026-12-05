@@ -112,10 +112,8 @@ function boot() {
 
   // Automatically mount canonical bundled rigged robot master (`public/models/mote-m2.glb`) when present
   const readyPromise = mote.tryAutoLoadBundledGlb('./models/mote-m2.glb').then((asset) => {
-    if (asset) {
-      controls.setAssetStatus(mote.getAssetStatus());
-      if (config.freeze) renderFrozenStep();
-    }
+    controls.setAssetStatus(mote.getAssetStatus());
+    if (asset && config.freeze) renderFrozenStep();
     return mote.getAssetStatus();
   });
 

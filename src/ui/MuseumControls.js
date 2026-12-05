@@ -202,6 +202,11 @@ export class MuseumControls {
         this.btnPose.hidden = !(status.animations > 0);
         if (status.activeClip) this.setPoseLabel(status.activeClip);
       }
+    } else if (status.mode === 'loading') {
+      this.assetBadge.textContent = 'Waking MOTE · M2 Rev 011-Visor...';
+      this.assetBadge.classList.remove('is-glb');
+      this.btnRotateGlb.hidden = true;
+      if (this.btnPose) this.btnPose.hidden = true;
     } else {
       this.assetBadge.textContent = 'Stand-In Sculpt · Drop .glb to Preview Exact Sculpt';
       this.assetBadge.classList.remove('is-glb');

@@ -72,15 +72,19 @@ export class M2Organism {
     this.root.add(this.effects.root);
 
     this.standIn = buildM2StandIn();
+    // Keep procedural stand-in hidden while canonical mote-m2.glb downloads (eliminates initial stand-in flash)
+    this.standIn.root.visible = false;
     this.rig.add(this.standIn.root);
 
     this.glbAsset = null;
     this.glbRotY = 0;
+    this.glbReveal = 1.0;
+    this.isLoadingBundled = true;
     this.showGlb = false;
     this.turntable = false;
     this.turntableAngle = 0;
     this.manualPoseClip = null;
-    this.hitTargets = [...this.standIn.hitTargets];
+    this.hitTargets = [];
 
     // Secondary-motion damped harmonic springs
     this.prevFloatY = 0;
@@ -100,16 +104,27 @@ export class M2Organism {
   }
 
   async tryAutoLoadBundledGlb(url = './models/mote-m2.glb') {
-    const asset = await this.glbLoader.tryLoadFromUrl(url);
-    if (asset) {
-      this._mountGlbAsset(asset);
-      return asset;
+    this.isLoadingBundled = true;
+    try {
+      const asset = await this.glbLoader.tryLoadFromUrl(url);
+      this.isLoadingBundled = false;
+      if (asset) {
+        this._mountGlbAsset(asset);
+        return asset;
+      }
+      // Only show procedural stand-in if the bundled GLB genuinely failed to load
+      this.setUseGlb(false);
+      return null;
+    } catch {
+      this.isLoadingBundled = false;
+      this.setUseGlb(false);
+      return null;
     }
-    return null;
   }
 
   async loadGlbFile(file) {
     const asset = await this.glbLoader.loadFromFile(file);
+    this.isLoadingBundled = false;
     this._mountGlbAsset(asset);
     return asset;
   }
@@ -120,6 +135,7 @@ export class M2Organism {
     }
     this.glbAsset = asset;
     this.glbRotY = 0;
+    this.glbReveal = this.behavior.calm ? 1.0 : 0.0;
     this.glbAsset.container.rotation.y = this.glbRotY;
     this.rig.add(this.glbAsset.container);
     this.setUseGlb(true);
@@ -128,8 +144,8 @@ export class M2Organism {
   setUseGlb(useGlb) {
     if (!this.glbAsset) {
       this.showGlb = false;
-      this.standIn.root.visible = true;
-      this.hitTargets = [...this.standIn.hitTargets];
+      this.standIn.root.visible = !this.isLoadingBundled;
+      this.hitTargets = this.standIn.root.visible ? [...this.standIn.hitTargets] : [];
       return false;
     }
     this.showGlb = Boolean(useGlb);
@@ -218,6 +234,20 @@ export class M2Organism {
         animations: this.glbAsset.animationCount,
         clipNames: this.glbAsset.clipNames,
         activeClip: this.glbAsset.activeClipName,
+      };
+    }
+    if (this.isLoadingBundled) {
+      return {
+        mode: 'loading',
+        source: 'Waking MOTE · M2 Rev 011-Visor...',
+        hasVisor: true,
+        meshes: 0,
+        triangles: 0,
+        bones: 0,
+        morphs: [],
+        animations: 0,
+        clipNames: [],
+        activeClip: null,
       };
     }
     return {
@@ -442,8 +472,14 @@ export class M2Organism {
       this.turntableAngle += dt * 0.48;
     }
 
+    if (this.glbAsset && this.showGlb && this.glbReveal < 1.0) {
+      this.glbReveal = Math.min(1.0, this.glbReveal + Math.max(dt, 0.016) * 3.2);
+    }
+    const revealEase = this.glbAsset && this.showGlb ? 1.0 - Math.pow(1.0 - this.glbReveal, 3.0) : 1.0;
+    const revealScale = 0.93 + 0.07 * revealEase;
+
     this.rig.position.y = pose.floatY;
-    this.rig.scale.set(pose.squashXZ, pose.squashY, pose.squashXZ);
+    this.rig.scale.set(pose.squashXZ * revealScale, pose.squashY * revealScale, pose.squashXZ * revealScale);
     this.rig.rotation.z = pose.bodySwayZ;
     // Keep front dead-on +Z when authored M2 GLB is mounted so turnaround camera presets align cleanly!
     const baseYaw = this.glbAsset?.isAuthoredM2 && this.showGlb ? 0.0 : 0.24;
