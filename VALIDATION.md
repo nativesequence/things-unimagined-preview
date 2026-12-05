@@ -28,3 +28,42 @@ Revision 006 was reopened in the official Blender 4.3.2 build and rendered from 
 - Evidence quality: earlier renders were 512 px, 32 samples and undenoised because the Debian build lacked OpenImageDenoise. The official build provides it.
 
 No likeness score is assigned to 006. Its validated techniques (analytic cranium with projected lid and lip loops, separated pigment and tear surfaces, BVH clearance fitting, grown fibre groom) carry forward into the full-character master builder under production/m2/.
+
+## Revisions 007–009 — Full-Character Static Master Build & Iterative Audits (2026-12-04, Gemini Antigravity)
+
+Recovered `rebirth/m2-the-explorer` at `7583168`, pulled all 7 Git LFS objects, passed `sha256sum -c production/assets.sha256`, and verified attached owner PNG SHA-256 matched `references/original/M2-Rebirth-1448.png` identically. Installed official Blender 4.3.2 (Cycles CPU + OpenImageDenoise + glTF 2.0 IO) and authored the modular full-character production pipeline under `production/m2/`.
+
+### Revision 007 (First Full-Character Master)
+- **Progress**: Rebuilt wide low-cheek mochi skull (`H/W ~ 0.71`), rounded high-appeal Pixar eye openings (`H/W ~ 0.88`), convergent binocular eyes with UV-mapped 1K radial iris and Fresnel corneal dome, lilac forehead tuft and side locks, 2K UV-mapped embroidered hood and split cloak, explorer goggles, scarf and 8-point compass clasp, 4–5 translucent cosmic appendages, 3-layer cosmic belly, chunky buckled boots with fleece cuffs, stitched backpack with bedroll and rolled star-map, and hanging star lantern in an unobstructed 360-degree studio.
+- **Discrepancies Identified (`007-turnaround-comparison.png`, `007-face-comparison.png`)**: Goggles clipped slightly into top hood opening; studio lights were overexposed (washing skin, scarf, cosmic belly, and appendages pastel/pale); cloak face winding was inverted (putting gold embroidery inside and starry lining outside); iris radius (`0.62 rad`) was too small and bright pink; upper tooth sliver poked near left lip corner; nose read pointy in side profile; backpack and lantern partially clipped the rear cloak skirt; boot sole had a narrow pinch under the upper; scarf tubes read cylindrical.
+
+### Revision 008 (Major Structural & Look-Dev Overhaul)
+- **Fixes Verified (`008-turnaround-comparison.png`, `008-face-comparison.png`, `008-cinematic-hero-comparison.png`)**: Lifted goggles cleanly onto exterior hood crown with BVH-projected leather strap; flipped cloak normals outward (putting deep royal violet velvet and golden filigree outside, starry lining inside); enlarged iris (`0.78 rad`) with deep obsidian pupil, dark velvety plum-espresso upper iris, and luminous golden-amber lower crescent; softened button nose; replaced cylindrical scarf with seamless 360-degree sculpted pleated terracotta shawl; widened flat treaded boot soles; shifted backpack and hanging star lantern 100% outside the cloak skirt; calibrated neutral studio exposure (`-0.30`) and lighting for rich AgX contrast.
+- **Remaining Discrepancies Caught in 008**: Outer torso front clipped outer half of cosmic belly window; upper arms poked out the front of the cloak lapels; micro peach fuzz cast dark speckled self-shadows on lower cheeks; faint horizontal crease near upper lip corner; hood UV seam ran vertically through top-back spiral and goggle strap crossed back spiral; in Hero pose, gaze target was too close (`Y=-0.50`) causing extreme sideways eye roll and raised left arm rotated backward instead of up-and-forward.
+
+### Revision 009 (Static Master Checkpoint Candidate)
+- **Fixes Verified (`009-turnaround-comparison.png`, `009-face-comparison.png`, `009-cinematic-hero-comparison.png`)**:
+  - Wide recessed cosmic belly cavity + pulled-forward 3-layer parallax galaxy reveals the full-width swirling spiral universe unobstructed.
+  - Cloak shoulders widened and upper arms tucked cleanly inside cloak so ONLY the chubby 4-digit hands emerge naturally beside the cosmic belly.
+  - Shadowless ultra-fine silhouette peach fuzz (`visible_shadow = False`, outer cheek distribution) leaves the rosy cheeks baby-smooth while keeping velvety silhouette down.
+  - Vertex-group smooth blend removed the upper-lip crease.
+  - Hood UV seam shifted to bottom throat (hidden under scarf) + temple-anchored leather goggle straps leave the back golden spiral galaxy 100% seamless and unobstructed.
+  - Cosmic appendages refined to 4 compact hooked crescent lobes with radiant golden-peach Fresnel edges and fine sparkling stardust.
+  - Deep sapphire-violet-gold goggle lenses calibrated (`Emission = 0.62`).
+  - Hero pose calibrated: natural upward-right wonder gaze (`(0.88, -3.45, 2.22)`) keeps huge dark soulful irises clearly visible; left arm (`(-28°, -132°, 10°)`) reaches gracefully up and forward toward the floating ringed golden discovery orb.
+- **Portability Verification (`production/m2/verify_glb.py`)**: `assets/mote/exports/M2-master-009-preliminary.glb` (27.19 MB) reimported cleanly into a blank Blender 4.3.2 scene in `1.86s` — `106` meshes, `35` materials, `453,622` vertices, `861,028` polygons, grounded bbox `Z = 0.0004..1.9969 m`.
+
+### Honest Static Master Artistic Assessment (Revision 009)
+
+| Criterion | Weight | Score | Notes |
+|---|---:|---:|---|
+| Reference silhouette and proportions | 20 | 18.0 | Wide mochi head, oversized hood, 4 cascading appendages, split flared cloak, chunky boots, pack & lantern match all 5 angles; reference hood peak is ~4% taller and legs ~5% stubbier. |
+| Facial reconstruction and likeness | 25 | 22.0 | Squishy cheeks, rounded eye openings, baby-smooth velvet skin, joyful smile with tooth & tongue, lilac hair locks, warm blush & freckles; nostrils and cheek freckles can be sharpened slightly more in neutral lighting. |
+| Costume and accessory accuracy | 15 | 14.0 | Every signature garment and accessory authored as editable 3D geometry with zero clipping; boot top-stitching and scarf micro-folds can be further sculpted if desired. |
+| Material and surface craftsmanship | 15 | 13.5 | Rich SSS skin, royal plum velvet + metallic gold embroidery masks, antique brass, grained leather, translucent golden-rimmed appendages; brightest center of cosmic belly and hero orb still desaturate slightly pale under AgX. |
+| Eye quality and emotional appeal | 10 | 9.5 | Deep obsidian-violet-amber irises, convergent binocular gaze, crisp double Fresnel catchlights, soft dark lashes — alive and expressive even in neutral light. |
+| Cosmic anatomy and internal depth | 5 | 4.5 | True 3D recessed multi-layer parallax cosmic belly + 4 translucent glowing appendages with internal 3D stardust. |
+| Turnaround consistency | 5 | 5.0 | Clean, unobstructed 360-degree 5-angle turnaround with consistent forms and zero seam/clipping defects. |
+| Cinematic presentation | 5 | 4.5 | Reference-matched hero discovery pose, warm golden orb key + twilight fill + lantern firelight; intentionally omits heavy atmospheric bokeh/bloom to preserve honest geometry inspection. |
+| **Total** | **100** | **91.0** | **Zero automatic rejection conditions triggered. Static Master Checkpoint reached; awaiting explicit user artistic approval.** |
+

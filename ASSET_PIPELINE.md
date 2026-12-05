@@ -47,3 +47,26 @@ sha256sum -c production/assets.sha256
 On an unconfigured machine the first checkout can contain short text pointers with a .blend extension. Install the local LFS filters before pulling and checking out. The checksum test checks actual payload bytes. A fresh clone at e008056 retrieved every listed asset and opened the 004 native scene in Blender.
 
 The diagnostic export command is `blender -b assets/mote/source/M2-anatomy-004.blend -t 2 --python-exit-code 1 -P production/export_mesh.py -- /tmp/m2-diagnostic.glb`. This includes editable-derived geometry with modifiers evaluated, omits the studio, and requires a new destination. A clean-scene glTF reimport reported 16 mesh datablocks and 11 materials for revision 004. The diagnostic is a topology interchange test. Blender's tear shader, tissue shading and eye pigment require runtime material translation; no visual parity test has passed.
+
+## Authoritative Full-Character Master Pipeline (Revisions 007–009, `production/m2/`)
+
+Official Blender 4.3.2 (Linux x64 release with Cycles CPU + OpenImageDenoise + glTF 2.0 IO) plus Python 3.12 with Pillow 13.0.0 and NumPy 2.5.5 reproduces the complete static master deterministically:
+
+```sh
+python3 production/m2/textures.py
+blender -b -t 2 --python-exit-code 1 -P production/m2/build_master.py -- \
+  --revision 009 --mode neutral --samples 48 --res 640 \
+  --cameras Cam_Front,Cam_ThreeQuarter,Cam_Side,Cam_Back,Cam_ThreeQuarterBack,Cam_FaceClose \
+  --save-blend --export-glb assets/mote/exports/M2-master-009-preliminary.glb
+blender -b -t 2 --python-exit-code 1 -P production/m2/build_master.py -- \
+  --revision 009 --mode hero_cinematic --samples 56 --res 720 \
+  --cameras Cam_Hero --save-blend
+blender -b -t 2 --python-exit-code 1 -P production/m2/verify_glb.py -- \
+  assets/mote/exports/M2-master-009-preliminary.glb
+python3 production/m2/compare_sheets.py 009
+python3 production/m2/checkpoint_m2.py
+sha256sum -c production/assets.sha256
+```
+
+All generated `.blend` and `.glb` binaries are tracked via Git LFS (`.gitattributes`), and all 13 1K/2K textures under `assets/mote/textures/` are packed inside `M2-master-009.blend` and `M2-master-009-hero.blend`. Note that `M2-master-009-preliminary.glb` (106 meshes, 35 materials, 861K polys) is an un-decimated high-resolution interchange export; runtime decimation (~40K tris), texture baking, rigging, and WebGPU shader translation occur in Phase 4 only after explicit user artistic approval of the static master.
+
